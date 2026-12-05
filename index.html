@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>艺格 · 世界艺术风格图谱</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23b23a2c'/%3E%3Ctext x='16' y='23' font-family='Songti SC,serif' font-size='20' fill='%23fbf8f1' text-anchor='middle'%3E艺%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="从史前岩画到生成式界面，217 条世界艺术与设计风格的资料图谱。可按时期、地区、媒介与题材检索、筛选和对比。">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/views.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#/atlas" aria-label="艺格 · 世界艺术风格图谱，返回图谱">
+        <span class="brand-mark" aria-hidden="true">艺</span>
+        <span class="brand-text">
+          <span class="brand-name">艺格</span>
+          <span class="brand-sub">Art Atlas of Styles</span>
+        </span>
+      </a>
+
+      <nav class="nav" id="main-nav" aria-label="主导航">
+        <a href="#/atlas" data-nav="atlas">图谱</a>
+        <a href="#/timeline" data-nav="timeline">时间轴</a>
+        <a href="#/graph" data-nav="graph">谱系</a>
+        <a href="#/ui" data-nav="ui">界面</a>
+        <a href="#/saved" data-nav="saved">收藏</a>
+        <a href="#/about" data-nav="about">关于</a>
+      </nav>
+
+      <div class="header-meta">
+        <span><b id="meta-count">150</b> 条目</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ 图谱 ============ -->
+    <section class="view" id="view-atlas" data-view="atlas">
+      <div class="shell">
+        <div class="hero">
+          <div class="hero-main">
+            <div class="hero-kicker">
+              <span class="eyebrow">A World Atlas of Visual Styles</span>
+            </div>
+            <h1 class="hero-title">世界艺术<br><span class="accent">风格图谱</span></h1>
+            <p class="hero-sub">
+              从拉斯科洞穴到生成式界面，汇集<strong>跨媒介、跨地域、跨时代</strong>的视觉语言。
+              每条都交代它何时何地出现、为什么长成这样，以及与谁相连。
+            </p>
+          </div>
+          <div class="hero-side">
+            <div class="search-box" role="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5"></circle>
+                <path d="M16 16l4.5 4.5"></path>
+              </svg>
+              <input id="search-input" type="search" placeholder="搜索风格、地区、媒介，例如：浮世绘、包豪斯、非洲" autocomplete="off" aria-label="搜索风格">
+              <span class="search-key" aria-hidden="true">/</span>
+            </div>
+            <div class="hero-stats" id="hero-stats">
+              <div class="hero-stat"><b id="stat-total">150</b><span>种风格</span></div>
+              <div class="hero-stat"><b id="stat-categories">11</b><span>个类别</span></div>
+              <div class="hero-stat"><b id="stat-regions">10</b><span>个文化区</span></div>
+              <div class="hero-stat"><b id="stat-span">4万年</b><span>时间跨度</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="shell">
+        <div class="atlas-toolbar">
+          <div class="result-count"><b id="result-count">150</b><span>条结果</span></div>
+          <button class="btn btn-sm filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="filters">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h18M7 12h10M11 18h2"></path></svg>
+            筛选
+          </button>
+          <div class="toolbar-right">
+            <div class="select-wrap">
+              <select id="sort-select" aria-label="排序方式">
+                <option value="chrono-asc">年代 · 从早到晚</option>
+                <option value="chrono-desc">年代 · 从晚到早</option>
+                <option value="name">名称 · A–Z</option>
+                <option value="category">类别 · 编辑顺序</option>
+                <option value="random">随机 · 换一组看看</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="atlas-body">
+          <div class="filter-overlay" id="filter-overlay"></div>
+          <aside class="filters" id="filters" aria-label="筛选条件">
+            <div class="filters-head">
+              <h2>筛选</h2>
+              <button class="filters-clear" id="filters-clear" type="button">清除全部</button>
+            </div>
+            <div id="filter-groups"></div>
+          </aside>
+
+          <div class="results">
+            <div class="results-head">
+              <div class="active-filters" id="active-filters"></div>
+              <div class="sort-note" id="sort-note"></div>
+            </div>
+            <div class="card-grid" id="card-grid" aria-live="polite"></div>
+            <div id="empty-state"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 时间轴 ============ -->
+    <!-- ============ 界面演示 ============ -->
+    <section class="view" id="view-ui" data-view="ui" hidden>
+      <div class="shell">
+        <div class="view-head">
+          <div class="titles">
+            <span class="eyebrow">Design System Workbench</span>
+            <h1 class="view-title">界面演示</h1>
+            <p class="view-desc">把任意一条风格翻译成一套完整的设计语言：不只是配色，还有各自的按钮、卡片、导航、图表形态、四个页面的结构仪式，以及符合该风格气质的入场与氛围动效。前四个标签回答前端选型的四个问题：能不能用（对比度审计）、规格是什么（色阶与主题导出）、细节如何（组件与状态）、和别的风格差在哪（并排对比）。第五个标签把这套语言编译成 AI 可以直接引用的规则包、状态矩阵与验收清单，并把生成结果贴回来核对漂移。</p>
+          </div>
+          <div class="view-head-actions">
+            <button class="btn" type="button" data-random>随机一条</button>
+            <button class="btn" type="button" data-open-detail>打开条目</button>
+          </div>
+        </div>
+
+        <div class="uiworkspace">
+          <aside class="uipicker" aria-label="选择风格">
+            <div class="uipicker-head">
+              <input id="ui-search" class="uipicker-search" type="search" placeholder="搜索风格、画派…" aria-label="搜索风格">
+              <span class="uipicker-count" id="ui-picker-count"></span>
+            </div>
+            <div class="uicats" id="ui-cats"></div>
+            <div class="uipicker-list" id="ui-picker-list"></div>
+          </aside>
+
+          <div class="uimain">
+            <div class="uitabs" id="ui-tabs" role="tablist" aria-label="界面演示工具">
+              <button type="button" role="tab" data-ui-tab="preview" aria-selected="true">预览</button>
+              <button type="button" role="tab" data-ui-tab="spec" aria-selected="false">规格与导出</button>
+              <button type="button" role="tab" data-ui-tab="gallery" aria-selected="false">组件画廊</button>
+              <button type="button" role="tab" data-ui-tab="compare" aria-selected="false">并排对比</button>
+              <button type="button" role="tab" data-ui-tab="handoff" aria-selected="false">AI 交接</button>
+              <span class="uitabs-note" id="ui-current-name"></span>
+            </div>
+
+            <div class="uitoolbar" id="ui-toolbar" data-tab="preview">
+              <div class="uitoolbar-group uitoolbar-group--layout" role="group" aria-label="界面类型">
+                <button type="button" data-ui-layout="landing" aria-pressed="true">落地页</button>
+                <button type="button" data-ui-layout="dashboard" aria-pressed="false">仪表盘</button>
+                <button type="button" data-ui-layout="form" aria-pressed="false">表单</button>
+              </div>
+              <div class="uitoolbar-group uitoolbar-group--device" role="group" aria-label="画布宽度">
+                <button type="button" data-ui-device="desktop" aria-pressed="true">桌面</button>
+                <button type="button" data-ui-device="tablet" aria-pressed="false">平板</button>
+                <button type="button" data-ui-device="phone" aria-pressed="false">手机</button>
+              </div>
+              <div class="uitoolbar-group uitoolbar-group--theme" role="group" aria-label="明暗">
+                <button type="button" data-ui-theme="auto" aria-pressed="true">随风格</button>
+                <button type="button" data-ui-theme="light" aria-pressed="false">浅色</button>
+                <button type="button" data-ui-theme="dark" aria-pressed="false">深色</button>
+              </div>
+              <div class="uitoolbar-spacer"></div>
+              <div class="uitoolbar-group uitoolbar-group--fx" role="group" aria-label="风格化与动效">
+                <button type="button" data-ui-motif aria-pressed="true" title="关闭后只保留设计令牌，便于对照">风格语法</button>
+                <button type="button" data-ui-motion aria-pressed="true" title="关闭后界面静止，便于截图与逐帧比对">动效</button>
+                <button type="button" data-ui-replay title="重新播放该风格的入场与氛围动效">重放 ↻</button>
+              </div>
+              <button class="btn btn-sm" type="button" data-copy-css>复制 CSS 变量</button>
+              <button class="btn btn-sm" type="button" data-copy-json>复制 JSON</button>
+            </div>
+
+            <div class="uipanel" id="ui-panel-preview">
+              <div class="uistage-head">
+                <b id="ui-stage-title">界面</b>
+                <span id="ui-stage-sub"></span>
+              </div>
+              <div class="uistage" id="ui-stage" data-device="desktop">
+                <div class="uistage-inner" id="ui-stage-inner"></div>
+              </div>
+
+              <div class="uigrammar" id="ui-grammar"></div>
+              <div class="uitokens-wrap">
+                <div class="uitokens" id="ui-tokens"></div>
+                <pre class="uicss" id="ui-css" aria-label="导出的 CSS 变量"></pre>
+              </div>
+            </div>
+
+            <div class="uipanel" id="ui-panel-spec" hidden>
+              <div id="ui-spec-body"></div>
+            </div>
+
+            <div class="uipanel" id="ui-panel-gallery" hidden>
+              <div class="uistage-head">
+                <b id="ui-gallery-title">组件画廊</b>
+                <span>真实控件可交互；带「快照」的按钮是静态状态对照</span>
+              </div>
+              <div class="uistage" id="ui-gallery-stage" data-device="desktop">
+                <div class="uistage-inner" id="ui-gallery-inner"></div>
+              </div>
+            </div>
+
+            <div class="uipanel" id="ui-panel-compare" hidden>
+              <div class="uicompare-bar">
+                <span class="uicompare-label">对比条目</span>
+                <div class="uicompare-chips" id="ui-compare-chips"></div>
+                <label class="uionlydiff"><input type="checkbox" id="ui-only-diff"> 只看差异</label>
+                <button class="btn btn-sm" type="button" data-compare-fill>用当前风格补齐</button>
+                <span class="uicompare-hint" id="ui-compare-hint"></span>
+              </div>
+              <div class="uistage uistage-compare" id="ui-compare-stage">
+                <div class="uicompare-grid" id="ui-compare-grid"></div>
+              </div>
+              <div class="uicompare-diff" id="ui-compare-diff"></div>
+            </div>
+
+            <div class="uipanel" id="ui-panel-handoff" hidden>
+              <div id="ui-handoff-body"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-timeline" data-view="timeline" hidden>
+      <div class="shell">
+        <div class="view-head">
+          <div class="titles">
+            <span class="eyebrow">Chronology</span>
+            <h1 class="view-title">时间轴</h1>
+            <p class="view-desc">同一时期，不同媒介在各自的道路上并行。按类别分道，看风格的起止、交叠与承继。</p>
+          </div>
+        </div>
+        <div class="timeline-toolbar">
+          <div class="segmented" role="group" aria-label="年代范围">
+            <button type="button" data-range="modern" aria-pressed="true">1400 年后</button>
+            <button type="button" data-range="all" aria-pressed="false">全部年代</button>
+          </div>
+          <div class="timeline-note">分段压缩比例尺，非等比。远古段被压缩，近现代段被展开。</div>
+        </div>
+        <div class="timeline-shell">
+          <div class="timeline-scroll" id="timeline-scroll">
+            <svg class="timeline-svg" id="timeline-svg" role="img" aria-label="艺术风格时间轴"></svg>
+          </div>
+          <div class="timeline-legend" id="timeline-legend"></div>
+          <div class="timeline-hover" id="timeline-hover" role="status"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 关系图 ============ -->
+    <section class="view" id="view-graph" data-view="graph" hidden>
+      <div class="shell">
+        <div class="view-head">
+          <div class="titles">
+            <span class="eyebrow">Lineage</span>
+            <h1 class="view-title">谱系</h1>
+            <p class="view-desc">风格不是孤岛。连线表示“源自、影响、回应、并行、分支”，点选节点可查看条目。图默认按类别聚类，可用“Relax”轻微松弛。</p>
+          </div>
+        </div>
+        <div class="graph-toolbar">
+          <div class="graph-controls" id="relation-toggles"></div>
+          <div class="spacer"></div>
+          <button class="btn btn-sm" id="graph-relax" type="button">Relax</button>
+          <button class="btn btn-sm" id="graph-labels" type="button" aria-pressed="true">标签</button>
+          <button class="btn btn-sm" id="graph-reset" type="button">复位</button>
+        </div>
+        <div class="graph-shell">
+          <canvas id="graph-canvas" aria-label="风格关系网络图"></canvas>
+          <div class="graph-tooltip" id="graph-tooltip"></div>
+          <div class="graph-hint">滚轮缩放 · 拖拽平移 · 点击节点查看 · 拖拽节点可固定</div>
+        </div>
+        <div class="graph-legend" id="graph-legend"></div>
+        <div class="graph-table-wrap">
+          <h3>关系表</h3>
+          <p>网络图的文本等价物，可用键盘与浏览器查找逐条浏览。</p>
+          <div class="relation-table">
+            <table class="data-table" id="relation-table">
+              <thead><tr><th>来源</th><th>关系</th><th>目标</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 收藏 ============ -->
+    <section class="view" id="view-saved" data-view="saved" hidden>
+      <div class="shell">
+        <div class="view-head">
+          <div class="titles">
+            <span class="eyebrow">Collection</span>
+            <h1 class="view-title">收藏与笔记</h1>
+            <p class="view-desc">星标条目与随手笔记保存在本机浏览器。可导出为 JSON 或 Markdown，换设备时再导入。</p>
+          </div>
+        </div>
+        <div class="view-body">
+          <div class="saved-layout">
+            <div>
+              <div class="saved-section-head">
+                <h2>已收藏</h2>
+                <span id="saved-count">0 条</span>
+              </div>
+              <div class="card-grid" id="saved-grid"></div>
+              <div id="saved-empty"></div>
+
+              <div class="saved-section-head" style="margin-top:42px">
+                <h2>笔记</h2>
+                <span id="notes-count">0 条</span>
+              </div>
+              <div class="note-list" id="note-list"></div>
+            </div>
+            <aside class="saved-side">
+              <h3>数据管理</h3>
+              <p>收藏与笔记仅存于当前浏览器，不会上传。建议定期导出备份。</p>
+              <button class="btn" id="export-json" type="button">导出 JSON 备份</button>
+              <button class="btn" id="export-md" type="button">导出 Markdown 笔记</button>
+              <button class="btn" id="import-btn" type="button">导入 JSON</button>
+              <input type="file" id="import-file" accept="application/json" class="visually-hidden">
+              <p id="store-status" style="margin-top:14px"></p>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 关于 ============ -->
+    <section class="view" id="view-about" data-view="about" hidden>
+      <div class="shell">
+        <div class="view-head">
+          <div class="titles">
+            <span class="eyebrow">About the Atlas</span>
+            <h1 class="view-title">关于这本图谱</h1>
+            <p class="view-desc">它是一份可继续生长的资料底稿，不是一部封闭的艺术史。</p>
+          </div>
+        </div>
+        <div class="view-body">
+          <div class="about-grid">
+            <div class="prose" id="about-prose"></div>
+            <aside class="about-side" id="about-side"></aside>
+          </div>
+          <div class="prose" style="margin-top:46px">
+            <h2>图片来源与授权</h2>
+            <p>历史作品图来自 Wikimedia Commons 的公共版权或知识共享授权文件，已本地化并保留作者、许可与源链接。程序生成样张不涉及第三方版权，但会明确标注，避免被误认为历史原作。</p>
+            <div class="credit-list" id="credit-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 校订表 ============ -->
+    <section class="view" id="view-review" data-view="review" hidden>
+      <div class="shell">
+        <div class="view-head">
+          <div class="titles">
+            <span class="eyebrow">Editorial Review</span>
+            <h1 class="view-title">校订表</h1>
+            <p class="view-desc">用于人工审阅全部条目：检查年代、地区、摘要与素材完整度，可导出 CSV 或 Markdown 交给下一轮编辑。</p>
+          </div>
+        </div>
+        <div class="review-toolbar">
+          <input type="search" id="review-search" placeholder="筛选条目、地区或 id" aria-label="筛选校订表">
+          <div class="select-wrap">
+            <select id="review-category" aria-label="按类别筛选校订表"></select>
+          </div>
+          <div class="spacer"></div>
+          <div class="review-summary" id="review-summary"></div>
+          <button class="btn btn-sm" id="review-csv" type="button">导出 CSV</button>
+          <button class="btn btn-sm" id="review-md" type="button">导出 Markdown</button>
+        </div>
+        <div class="review-table-wrap">
+          <table class="data-table review-table" id="review-table">
+            <thead>
+              <tr>
+                <th>#</th><th>ID</th><th>名称</th><th>年代</th><th>地区</th><th>媒介</th><th>摘要</th><th>图源</th><th>完整度</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 对比 ============ -->
+    <section class="view" id="view-compare" data-view="compare" hidden>
+      <div class="shell">
+        <div class="compare-head">
+          <div class="titles">
+            <span class="eyebrow">Compare</span>
+            <h1 class="view-title">并排对比</h1>
+          </div>
+          <div class="compare-actions">
+            <label class="filter-switch" style="padding:0">
+              <input type="checkbox" id="compare-diff-only">
+              只看差异
+            </label>
+            <button class="btn btn-sm" id="compare-clear" type="button">清空</button>
+            <button class="btn btn-sm" id="compare-add" type="button">继续添加</button>
+          </div>
+        </div>
+        <div class="view-body">
+          <div class="compare-scroll" id="compare-scroll"></div>
+          <div id="compare-empty"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">艺格 · 世界艺术风格图谱</span>
+        <p class="footer-note">
+          收录 <b id="footer-count">207</b> 种风格与画派。条目、图片与关系均可在同一套数据契约下继续扩充。
+          本站不收集任何个人数据；收藏与笔记仅保存在本机。
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="#/about">方法与来源</a>
+        <a href="#/review">校订表</a>
+        <a href="#/saved">收藏</a>
+        <a href="README.md">维护说明</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="drawer-root"></div>
+  <div class="compare-tray" id="compare-tray" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <div class="boot-error" id="boot-error" hidden>
+    <div class="boot-error-inner">
+      <h1>数据没能载入</h1>
+      <p>页面脚本或数据文件出现问题。请确认整个项目文件夹完整，且 <code>data/styles/</code> 下的文件没有被改名。下面是错误信息，可据此定位。</p>
+      <code id="boot-error-msg"></code>
+    </div>
+  </div>
+
+  <!-- 数据：先 taxonomy，再按类别分片，最后 manifest -->
+  <script defer src="data/taxonomy.js"></script>
+  <script defer src="data/version.js"></script>
+  <script defer src="data/styles/01-ancient.js"></script>
+  <script defer src="data/styles/02-sacred.js"></script>
+  <script defer src="data/styles/03-painting.js"></script>
+  <script defer src="data/styles/04-modern.js"></script>
+  <script defer src="data/styles/05-contemporary.js"></script>
+  <script defer src="data/styles/06-design.js"></script>
+  <script defer src="data/styles/07-architecture.js"></script>
+  <script defer src="data/styles/08-photo-film.js"></script>
+  <script defer src="data/styles/09-craft.js"></script>
+  <script defer src="data/styles/10-digital.js"></script>
+  <script defer src="data/styles/11-schools.js"></script>
+  <script defer src="data/manifest.js"></script>
+  <script defer src="data/images.js"></script>
+
+  <!-- 应用 -->
+  <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/store.js"></script>
+  <script defer src="assets/js/specimen.js"></script>
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/search.js"></script>
+  <script defer src="assets/js/router.js"></script>
+  <script defer src="assets/js/a11y.js"></script>
+  <script defer src="assets/js/motif.js"></script>
+  <script defer src="assets/js/uilang.js"></script>
+  <script defer src="assets/js/uipreview.js"></script>
+  <script defer src="assets/js/airisk.js"></script>
+  <script defer src="assets/js/aihandoff.js"></script>
+  <script defer src="assets/js/views/atlas.js"></script>
+  <script defer src="assets/js/views/detail.js"></script>
+  <script defer src="assets/js/views/ui.js"></script>
+  <script defer src="assets/js/views/saved.js"></script>
+  <script defer src="assets/js/views/review.js"></script>
+  <script defer src="assets/js/views/compare.js"></script>
+  <script defer src="assets/js/views/timeline.js"></script>
+  <script defer src="assets/js/views/graph.js"></script>
+  <script defer src="assets/js/views/about.js"></script>
+  <script defer src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var ok = window.ART_ATLAS && window.ART_ATLAS.styles && window.ART_ATLAS.styles.length;
+      if (!ok) {
+        var box = document.getElementById('boot-error');
+        var msg = document.getElementById('boot-error-msg');
+        if (box) box.hidden = false;
+        if (msg) msg.textContent = (window.__ART_ATLAS_ERROR__ || '未找到 window.ART_ATLAS.styles');
+      }
+    });
+    window.addEventListener('error', function (e) {
+      window.__ART_ATLAS_ERROR__ = (e.message || '脚本错误') + (e.filename ? '\n' + e.filename + ':' + e.lineno : '');
+    });
+  </script>
+</body>
+</html>
