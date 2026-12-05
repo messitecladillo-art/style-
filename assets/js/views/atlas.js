@@ -25,7 +25,7 @@
         var n = counts[g.key][o.id] || 0;
         var checked = isChecked(g.key, o.id);
         var dot = g.key === "category" && o.color
-          ? '<span class="dot" style="background:' + o.color + '"></span>'
+          ? '<span class="dot" style="background:' + A.catVar(o.id) + '"></span>'
           : "";
         return '<label class="filter-option' + (n === 0 && !checked ? " is-empty" : "") + '">' +
           '<input type="checkbox" data-filter="' + g.key + '" value="' + o.id + '"' + (checked ? " checked" : "") + '>' +
@@ -66,7 +66,7 @@
     var query = A.state.query;
     var meta = style.regionLabels[0] || "";
     var media = style.mediaLabels.slice(0, 2).join(" / ");
-    return '<article class="card is-clickable" data-id="' + style.id + '" style="--i:' + i + '">' +
+    return '<article class="card is-clickable" data-reveal data-id="' + style.id + '" style="--i:' + i + '">' +
       '<div class="card-media">' +
         A.specimen.render(style) +
         '<span class="card-index">' + style.categoryIndex + ' / ' + u.esc(style.categoryLabel) + '</span>' +
@@ -149,6 +149,8 @@
         ? "按相关度与年代排序"
         : "按" + (sortSelect ? sortSelect.options[sortSelect.selectedIndex].text : "年代") + "排序";
     }
+
+    if (A.reveal) A.reveal.scan(grid || document);
   }
 
   function init() {

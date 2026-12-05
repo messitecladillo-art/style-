@@ -58,6 +58,10 @@
       global.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
       lastView = view;
     }
+
+    /* 视图渲染完成后统一扫描待揭示元素 */
+    if (A.reveal) A.reveal.scan();
+
     rendering = false;
   }
 
@@ -199,6 +203,17 @@
     if (A.views.about) A.views.about.init();
 
     bindKeys();
+
+    /* 首屏滚动引导 */
+    var scrollBtn = u.qs("[data-scroll-grid]");
+    if (scrollBtn) {
+      scrollBtn.addEventListener("click", function () {
+        var grid = u.qs("#card-grid");
+        if (!grid) return;
+        var reduce = global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        grid.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      });
+    }
 
     A.router.onChange(function () {
       A.router.read();

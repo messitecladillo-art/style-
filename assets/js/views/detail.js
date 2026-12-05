@@ -90,7 +90,7 @@
 
     return '<div class="drawer-hero">' + A.specimen.render(style, { eager: true }) + credit + '</div>' +
       '<div class="drawer-body">' +
-        '<div class="drawer-cat"><span class="dot" style="background:' + style.categoryColor + '"></span>' +
+        '<div class="drawer-cat"><span class="dot" style="background:' + A.catVar(style.category) + '"></span>' +
           style.categoryIndex + ' / ' + u.esc(style.categoryLabel) +
           '<span style="margin-left:auto;color:var(--ink-3)">' + (index + 1) + ' / ' + total + '</span>' +
         '</div>' +

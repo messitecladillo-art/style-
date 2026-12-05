@@ -124,4 +124,26 @@
     return f.category.length + f.era.length + f.region.length + f.medium.length + f.theme.length +
       (A.state.onlyImage ? 1 : 0) + (A.state.onlySaved ? 1 : 0);
   };
+
+  /* 类别色与关系色跟随主题：
+     catVar 给 inline style / SVG（写成 var(--c-id)），catHex 给 canvas（读计算值）。 */
+  A.catVar = function (id) {
+    return "var(--c-" + id + ")";
+  };
+
+  A.relVar = function (id) {
+    return "var(--r-" + id + ")";
+  };
+
+  A.catHex = function (id, fallback) {
+    if (!global.getComputedStyle) return fallback || "#888";
+    var v = global.getComputedStyle(document.documentElement).getPropertyValue("--c-" + id);
+    return (v && v.trim()) || fallback || "#888";
+  };
+
+  A.relHex = function (id, fallback) {
+    if (!global.getComputedStyle) return fallback || "#888";
+    var v = global.getComputedStyle(document.documentElement).getPropertyValue("--r-" + id);
+    return (v && v.trim()) || fallback || "#888";
+  };
 })(window);

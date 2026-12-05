@@ -1,24 +1,26 @@
 /* 艺格 · 设计令牌
-   方向：博物馆图录 / 档案索引。暖纸、墨黑、朱砂，细线分隔。 */
+   方向：暗场展厅 + 暖纸档案双主题。界面退为中性场，让作品本身的色彩成为页面唯一的色彩来源。
+   参考 pear.no 的克制：近黑 #0b0a09 与暖白 #f2f1ed、视口比例栅格、极端字号对比、慢速错峰动效。
+   字体全部走系统字体栈，不请求任何外部资源。 */
 
 :root {
-  /* 纸与墨 */
-  --paper: #f5f1e8;
-  --paper-2: #ede7da;
-  --paper-3: #e4dccb;
-  --ink: #191713;
-  --ink-2: #5c554a;
-  --ink-3: #8a8174;
-  --line: #d8d0bf;
-  --line-strong: #b9ae99;
+  /* ---------- 暖纸档案（浅色） ---------- */
+  --paper: #f2f1ed;
+  --paper-2: #e8e6df;
+  --paper-3: #dddad1;
+  --ink: #1d1c19;
+  --ink-2: #57534b;
+  --ink-3: #6f6a61;
+  --line: #d6d2c8;
+  --line-strong: #b5b0a4;
 
-  /* 强调色 */
+  /* ---------- 强调 ---------- */
   --accent: #b23a2c;
   --accent-dark: #8e2b20;
   --accent-soft: rgba(178, 58, 44, 0.1);
   --indigo: #2e4a62;
 
-  /* 类别色 */
+  /* ---------- 类别色 ---------- */
   --c-ancient: #8a6a45;
   --c-sacred: #6e5a7a;
   --c-painting: #2e4a62;
@@ -29,39 +31,177 @@
   --c-photo-film: #4a4a4a;
   --c-craft: #9a5b3f;
   --c-digital: #3c5f7a;
+  --c-school: #8c4a5f;
 
-  /* 字体 */
-  --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
-  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
-  --font-mono: "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
-  --font-latin: Georgia, "Times New Roman", serif;
+  /* 关系色 */
+  --r-origin: #8a6a45;
+  --r-influence: #b23a2c;
+  --r-reaction: #2e4a62;
+  --r-parallel: #3f6b5a;
+  --r-branch: #6e5a7a;
 
-  /* 尺度 */
-  --shell: 1560px;
-  --gutter: 40px;
+  /* 时间轴分段底纹 */
+  --tl-seg: rgba(216, 208, 191, 0.14);
+  --tl-seg-alt: rgba(216, 208, 191, 0.28);
+
+  /* ---------- 字体 ---------- */
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Constantia, Georgia,
+    "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Cascadia Mono",
+    "Liberation Mono", monospace;
+  --font-latin: "Iowan Old Style", "Palatino Linotype", Palatino, Constantia, Georgia, serif;
+
+  /* ---------- 字号阶梯：极端对比 ---------- */
+  --fs-display: clamp(44px, 8.1vw, 168px);
+  --fs-h1: clamp(34px, 4.6vw, 86px);
+  --fs-h2: clamp(26px, 3.32vw, 60px);
+  --fs-h3: clamp(19px, 1.9vw, 28px);
+  --fs-lead: clamp(16px, 1.3vw, 20px);
+  --fs-body: 15px;
+  --fs-small: 13px;
+  --fs-label: clamp(9px, 0.72vw, 11px);
+  --tracking-label: 0.2em;
+  --tracking-display: -0.025em;
+
+  /* ---------- 尺度与栅格 ---------- */
+  --shell: 1680px;
+  --gutter: 5.3vw;
   --header-h: 68px;
   --radius: 2px;
-  --shadow-hover: 0 10px 30px rgba(25, 23, 19, 0.07);
-  --ease: cubic-bezier(0.2, 0.6, 0.25, 1);
-  --dur: 200ms;
+  --shadow-hover: 0 18px 50px rgba(25, 23, 19, 0.1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --dur: 260ms;
+  --dur-slow: 900ms;
+  --reveal-y: 28px;
+  --reveal-blur: 9.5px;
 
-  /* 语义 */
+  /* ---------- 语义 ---------- */
   --bg: var(--paper);
   --text: var(--ink);
   --text-muted: var(--ink-2);
   --border: var(--line);
   --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
+  --glass: rgba(242, 241, 237, 0.86);
+  --glass-solid: rgba(242, 241, 237, 0.96);
+  --hairline: 1px solid var(--line);
+
+  /* 叠在图片上的浮层标签、空态与表格底纹、输入框底色 —— 深浅两套都必须各自成立 */
+  --chip: rgba(242, 241, 237, 0.92);
+  --chip-solid: #ffffff;
+  --wash: rgba(237, 231, 218, 0.35);
+  --wash-strong: rgba(237, 231, 218, 0.5);
+  --field: rgba(255, 253, 248, 0.6);
+  --field-solid: #fffdf8;
+  --on-image: rgba(25, 23, 19, 0.12);
+
+  /* 对比托盘：两套主题下都保持深色浮层，只换深浅 */
+  --tray-bg: #191713;
+  --tray-fg: #f2f1ed;
+  --scrim: rgba(25, 23, 19, 0.38);
+
+  /* 状态色（达标 / 注意 / 漂移），浅底深字 */
+  --st-good-fg: #2d6247;
+  --st-good-bg: #f2f8f4;
+  --st-good-line: #b9d3c3;
+  --st-ok-fg: #35604a;
+  --st-ok-bg: #f8fbf9;
+  --st-ok-line: #c9dccf;
+  --st-warn-fg: #8a6321;
+  --st-warn-bg: #fdf8ec;
+  --st-warn-line: #dfc58e;
+  --st-bad-fg: #9b3327;
+  --st-bad-bg: #fdf1ef;
+  --st-bad-line: #dcaaa2;
+}
+
+/* ---------- 暗场展厅（深色，默认） ---------- */
+html[data-theme="dark"] {
+  --paper: #0b0a09;
+  --paper-2: #141311;
+  --paper-3: #1d1b18;
+  --ink: #f2f1ed;
+  --ink-2: #a9a49a;
+  --ink-3: #8b867c;
+  --line: #262420;
+  --line-strong: #3b3832;
+
+  --accent: #e2593f;
+  --accent-dark: #f0705a;
+  --accent-soft: rgba(226, 89, 63, 0.14);
+  --indigo: #6f97b8;
+
+  /* 类别色在暗场提亮，保证近黑底上可读 */
+  --c-ancient: #c79a66;
+  --c-sacred: #a48bb5;
+  --c-painting: #6f97b8;
+  --c-modern: #e2593f;
+  --c-contemporary: #bba25a;
+  --c-design: #6fa58c;
+  --c-architecture: #a39683;
+  --c-photo-film: #9a9a9a;
+  --c-craft: #cf8259;
+  --c-digital: #6f9fc4;
+  --c-school: #c9829a;
+
+  --r-origin: #c79a66;
+  --r-influence: #e2593f;
+  --r-reaction: #6f97b8;
+  --r-parallel: #6fa58c;
+  --r-branch: #a48bb5;
+
+  --tl-seg: rgba(255, 255, 255, 0.035);
+  --tl-seg-alt: rgba(255, 255, 255, 0.07);
+
+  --shadow-hover: 0 22px 60px rgba(0, 0, 0, 0.55);
+  --glass: rgba(11, 10, 9, 0.82);
+  --glass-solid: rgba(11, 10, 9, 0.96);
+  --chip: rgba(11, 10, 9, 0.78);
+  --chip-solid: #1d1b18;
+  --wash: rgba(255, 255, 255, 0.04);
+  --wash-strong: rgba(255, 255, 255, 0.07);
+  --field: rgba(255, 255, 255, 0.04);
+  --field-solid: #141311;
+  --on-image: rgba(255, 255, 255, 0.14);
+  --tray-bg: #1d1b18;
+  --tray-fg: #f2f1ed;
+  --scrim: rgba(0, 0, 0, 0.6);
+
+  /* 状态色在暗场改为深底亮字，避免浅色块在近黑页面上刺眼 */
+  --st-good-fg: #7fc9a3;
+  --st-good-bg: rgba(63, 107, 90, 0.2);
+  --st-good-line: rgba(127, 201, 163, 0.35);
+  --st-ok-fg: #9cc0ac;
+  --st-ok-bg: rgba(63, 107, 90, 0.12);
+  --st-ok-line: rgba(156, 192, 172, 0.28);
+  --st-warn-fg: #e0b869;
+  --st-warn-bg: rgba(160, 106, 30, 0.2);
+  --st-warn-line: rgba(224, 184, 105, 0.35);
+  --st-bad-fg: #f08573;
+  --st-bad-bg: rgba(178, 58, 44, 0.22);
+  --st-bad-line: rgba(240, 133, 115, 0.4);
+  color-scheme: dark;
 }
 
 @media (max-width: 900px) {
   :root {
-    --gutter: 22px;
+    --gutter: 24px;
     --header-h: 60px;
   }
 }
 
 @media (max-width: 520px) {
   :root {
-    --gutter: 16px;
+    --gutter: 18px;
+  }
+}
+
+/* 减少动态效果：统一把编排动效压到最小 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --reveal-y: 0px;
+    --reveal-blur: 0px;
   }
 }

@@ -32,12 +32,15 @@
 index.html                  唯一入口，按顺序加载数据分片与脚本
 assets/css/                 tokens / base / layout / components / views
 assets/js/
-  core.js                   工具函数、格式化、ID 与哈希
+  core.js                   工具函数、格式化、ID 与哈希、主题色取值（catVar / catHex）
+  theme.js                  站点主题：暗场展厅 / 暖纸档案的切换与持久化
+  reveal.js                 滚动揭示：IntersectionObserver 错峰入场
   store.js                  localStorage 适配层（收藏、笔记、对比选择）
   data.js                   归一化、索引、筛选与统计
   search.js                 分词检索与高亮
   router.js                 hash 路由
   specimen.js               参数化 SVG / 迷你网页样张引擎
+  spectrum.js               首屏风格光谱：217 条色板铺成的流动色带（canvas）
   a11y.js                   WCAG 2.1 对比度、AA/AAA 分级与最小改动达标色建议
   motif.js                  视觉语法引擎：19 类语法族的推断、母题 SVG 与版式配置
   uilang.js                 设计语言引擎：19 族组件规则 / 四页面仪式 / 19 套动效 / 条目种子
@@ -58,6 +61,39 @@ assets/img/credits.json     图片授权审计清单（与 images.js 同源）
 tools/                      校验、抓图、审图板
 docs/                       内容计划与维护手册
 ```
+
+## 视觉系统
+
+界面刻意退成中性场，让 217 件作品的色彩成为页面唯一的色彩来源。设计参考 pear.no 的克制：近黑 `#0b0a09` 与暖白 `#f2f1ed`、视口比例栅格、极端字号对比、慢速错峰动效。字体全部走系统字体栈、图形全部内联，**不请求任何外部资源**。
+
+### 双主题
+
+`html[data-theme]` 切换两套语义色，`<head>` 里的同步脚本在样式生效前定好主题，首屏不会闪。默认**暗场展厅**（作品在近黑底上最突出），选择记在 `localStorage` 的 `art-atlas-theme`，顶栏右侧可随时切换。
+
+| | 浅色「暖纸档案」 | 深色「暗场展厅」 |
+| --- | --- | --- |
+| 背景 `--paper` | `#f2f1ed` | `#0b0a09` |
+| 文字 `--ink` | `#1d1c19` | `#f2f1ed` |
+| 强调 `--accent` | `#b23a2c` | `#e2593f` |
+| 次要文字 `--ink-3` | `#6f6a61`（4.76:1） | `#8b867c`（5.46:1） |
+
+类别色 `--c-*`、关系色 `--r-*`、状态色 `--st-*` 在两套主题下各有一组取值（深色一律提亮，保证近黑底上可读）。canvas 视图通过 `A.catHex()` / `A.relHex()` 读计算值，inline style 用 `A.catVar()` / `A.relVar()` 写 `var()`，主题切换时 `A.invalidateTheme()` 清缓存并重绘。
+
+### 排版
+
+- 标题衬线：`Iowan Old Style → Palatino Linotype → Book Antiqua → Constantia → Georgia → Songti SC → serif`
+- 正文无衬线：`ui-sans-serif → -apple-system → Segoe UI Variable Text → PingFang SC → Microsoft YaHei`
+- 标签等宽：`ui-monospace → SFMono-Regular → SF Mono → Menlo → Consolas`
+- 字号阶梯：首屏标题 `clamp(52px, 10.5vw, 164px)`、视图标题 `clamp(40px, 5.4vw, 96px)`、标签 `clamp(9px, .72vw, 11px)` 配 `.2em` 字距 —— **极端对比**是这套排版的核心
+- 栅格：页边距 `--gutter: 5.3vw`，容器 `--shell: 1680px`；缓动 `--ease: cubic-bezier(.22, 1, .36, 1)`
+
+### 风格光谱
+
+`assets/js/spectrum.js` 把 217 条风格的 5 色色板展平成 1085 个色块，画成一条缓慢流动的色带贴在首屏底部，配合 CSS `blur` 与向上渐隐的遮罩。纯 canvas、零依赖；系统开启「减少动态效果」时只画一帧静止图，标签页不可见时暂停。
+
+### 滚动揭示
+
+`assets/js/reveal.js` 用 IntersectionObserver 只对进入视口的元素播放入场（位移 + 模糊 + 透明度），同一批按序号错峰写入 `--dl`，滚到底部有兜底保证不遗漏。「减少动态效果」时全部直接显示。`#/ui` 工作台是工具界面，不参与揭示。
 
 ## 界面工作台（给前端选型用）
 
@@ -206,7 +242,8 @@ ui: { bg: "#f5f5f7", surface: "#ffffff", ink: "#1b1b1b", line: "#d8d8dc", accent
 ## 技术约束（改代码前先读）
 
 - 不使用 ES module、`fetch`、Web Worker：`file://` 下会被 CORS 拦住，数据以 `window.ART_ATLAS` 分片挂载。
-- `index.html` 里的脚本顺序必须与 `data/manifest.js` 一致，`data.js` 依赖全部 `styles` 就绪；`specimen.js` / `a11y.js` / `motif.js` / `uilang.js` 都要排在 `uipreview.js` 之前（渲染时分别读取 `A.specimen`、`A.a11y.luminance`、`A.motif`、`A.uiLang`），且 `uilang.js` 在 `motif.js` 之后；`airisk.js` / `aihandoff.js` 依赖 `motif` / `uiLang` / `uiPreview` / `a11y`，因此排在 `uipreview.js` 之后、`views/ui.js` 之前。
+- `index.html` 里的脚本顺序必须与 `data/manifest.js` 一致，`data.js` 依赖全部 `styles` 就绪；`specimen.js` / `a11y.js` / `motif.js` / `uilang.js` 都要排在 `uipreview.js` 之前（渲染时分别读取 `A.specimen`、`A.a11y.luminance`、`A.motif`、`A.uiLang`），且 `uilang.js` 在 `motif.js` 之后；`airisk.js` / `aihandoff.js` 依赖 `motif` / `uiLang` / `uiPreview` / `a11y`，因此排在 `uipreview.js` 之后、`views/ui.js` 之前。`theme.js` / `reveal.js` 只依赖 `core.js`，`spectrum.js` 依赖 `data.js`，三者都要排在 `app.js` 之前。
+- 主题色不要在 JS 里写死 hex：inline style 用 `A.catVar(id)` / `A.relVar(id)`，canvas 用 `A.catHex(id, fallback)` / `A.relHex(id, fallback)`。新增类别或关系类型时，要同时在 `tokens.css` 的两套主题里补 `--c-*` / `--r-*`。
 - 图片路径全小写 ASCII；Windows 文件系统不区分大小写，但部署到 Linux 会 404，校验器专门检查这一点。
 - 关系图布局在画布像素坐标中完成，首屏 `scale = 1`，缩放与拖拽只改视图矩阵。
 - `#/ui` 的五个标签由 `views/ui.js` 整块重绘 `innerHTML`，状态存 `A.state.ui` 并同步到 hash 的 `tab` / `s` / `layout` / `theme` / `device` / `motif` / `motion` 参数；新增交互统一在 `#view-ui` 上做事件委托，不要给动态生成的节点单独绑事件。皮肤与动效只作用于 `.uip-root` 内部，所有选择器都要以它为作用域，避免影响工作台自身。验收清单的勾选状态按条目 id 存 `localStorage`（键 `art-atlas-checklist-<id>`），不进路由。

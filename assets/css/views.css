@@ -27,9 +27,11 @@
   border-right: 0;
 }
 
+/* 激活态不用大面积反色（暗场下会刺眼），改用浅底 + 底部强调线 */
 .segmented button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--paper-3);
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 .timeline-note {
@@ -58,7 +60,7 @@
 .timeline-shell {
   margin-top: 26px;
   border: 1px solid var(--line);
-  background: #fbf8f1;
+  background: var(--paper-2);
   position: relative;
 }
 
@@ -80,11 +82,11 @@
 }
 
 .tl-seg {
-  fill: rgba(216, 208, 191, 0.14);
+  fill: var(--tl-seg);
 }
 
 .tl-seg.alt {
-  fill: rgba(216, 208, 191, 0.28);
+  fill: var(--tl-seg-alt);
 }
 
 .tl-seam {
@@ -270,7 +272,7 @@
 .graph-shell {
   margin-top: 24px;
   border: 1px solid var(--line);
-  background: #fbf8f1;
+  background: var(--paper-2);
   position: relative;
   overflow: hidden;
 }
@@ -814,7 +816,7 @@
   height: 34px;
   min-width: 240px;
   padding: 0 12px;
-  background: #fffdf8;
+  background: var(--field-solid);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   font-size: 12px;
@@ -1810,8 +1812,9 @@
 }
 
 .uitoolbar-group button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--paper-3);
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 .uitoolbar-spacer {
@@ -2224,8 +2227,8 @@
   white-space: nowrap;
 }
 
-.spec-summary.is-warn { color: #9a4c22; border-color: #d8b28e; background: #fdf6ed; }
-.spec-summary.is-ok { color: #35604a; border-color: #b9d3c3; background: #f2f8f4; }
+.spec-summary.is-warn { color: var(--st-warn-fg); border-color: var(--st-warn-line); background: var(--st-warn-bg); }
+.spec-summary.is-ok { color: var(--st-ok-fg); border-color: var(--st-ok-line); background: var(--st-ok-bg); }
 
 .spec-note {
   font-size: 11.5px;
@@ -2299,10 +2302,10 @@
   border: 1px solid var(--line);
 }
 
-.spec-badge--good { color: #2d6247; border-color: #b9d3c3; background: #f2f8f4; }
-.spec-badge--ok { color: #35604a; border-color: #c9dccf; background: #f8fbf9; }
-.spec-badge--warn { color: #8a6321; border-color: #dfc58e; background: #fdf8ec; }
-.spec-badge--bad { color: #9b3327; border-color: #dcaaa2; background: #fdf1ef; }
+.spec-badge--good { color: var(--st-good-fg); border-color: var(--st-good-line); background: var(--st-good-bg); }
+.spec-badge--ok { color: var(--st-ok-fg); border-color: var(--st-ok-line); background: var(--st-ok-bg); }
+.spec-badge--warn { color: var(--st-warn-fg); border-color: var(--st-warn-line); background: var(--st-warn-bg); }
+.spec-badge--bad { color: var(--st-bad-fg); border-color: var(--st-bad-line); background: var(--st-bad-bg); }
 
 .spec-fix { display: flex; align-items: center; gap: 6px; }
 .spec-fix i { width: 14px; height: 14px; border: 1px solid rgba(25,23,19,.14); }
@@ -4363,17 +4366,17 @@ body:has(#view-ui:not([hidden])).has-tray { padding-bottom: 0; }
 .aih-verdict b { font-size: 13px; }
 .aih-verdict span { font-size: 11px; color: var(--ink-2); }
 .aih-verdict--ok { background: #e6f0ea; border-left: 3px solid #3f6b5a; }
-.aih-verdict--warn { background: #f6eede; border-left: 3px solid #a06a1e; }
-.aih-verdict--bad { background: #f7e6e3; border-left: 3px solid var(--accent); }
+.aih-verdict--warn { background: var(--st-warn-bg); border-left: 3px solid #a06a1e; }
+.aih-verdict--bad { background: var(--st-bad-bg); border-left: 3px solid var(--accent); }
 .aih-drift-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .aih-table { font-size: 11px; }
 .aih-table td code { font-size: 10.5px; }
-.aih-row--bad { background: #f7e6e3; }
-.aih-row--warn { background: #f6eede; }
+.aih-row--bad { background: var(--st-bad-bg); }
+.aih-row--warn { background: var(--st-warn-bg); }
 .aih-tone { display: inline-block; padding: 1px 6px; border-radius: 2px; font-size: 10px; }
 .aih-tone--ok { background: #e6f0ea; color: #2f5546; }
-.aih-tone--warn { background: #f6eede; color: #7a5015; }
-.aih-tone--bad { background: #f7e6e3; color: var(--accent-dark); }
+.aih-tone--warn { background: var(--st-warn-bg); color: var(--st-warn-fg); }
+.aih-tone--bad { background: var(--st-bad-bg); color: var(--st-bad-fg); }
 .aih-flags { list-style: none; margin: 0; padding: 0; }
 .aih-flag { padding: 8px 10px; border-left: 3px solid var(--line); margin-bottom: 6px; background: var(--paper-2); border-radius: 0 3px 3px 0; }
 .aih-flag b { display: block; font-size: 11px; color: var(--ink); }

@@ -252,9 +252,9 @@
       var live = c.nodes.some(function (n) { return vis[n.id]; });
       ctx.beginPath();
       ctx.arc(c.x, c.y, c.radius + 16, 0, Math.PI * 2);
-      ctx.fillStyle = hexA(c.cat.color, live ? 0.055 : 0.02);
+      ctx.fillStyle = hexA(colors().cat[c.cat.id], live ? 0.055 : 0.02);
       ctx.fill();
-      ctx.strokeStyle = hexA(c.cat.color, live ? 0.18 : 0.06);
+      ctx.strokeStyle = hexA(colors().cat[c.cat.id], live ? 0.18 : 0.06);
       ctx.lineWidth = 1;
       ctx.stroke();
     });
@@ -271,7 +271,7 @@
 
     Object.keys(groups).forEach(function (type) {
       var conf = T.index.relation[type] || { color: "#8a8174" };
-      ctx.strokeStyle = hexA(conf.color, 0.17);
+      ctx.strokeStyle = hexA(colors().rel[type], 0.17);
       ctx.lineWidth = 0.8 / view.scale;
       ctx.beginPath();
       groups[type].forEach(function (g) {
@@ -294,7 +294,7 @@
         var a = nodeById(e.source), b = nodeById(e.target);
         if (!a || !b) return;
         var conf = T.index.relation[e.type] || { color: "#8a8174" };
-        ctx.strokeStyle = hexA(conf.color, 0.85);
+        ctx.strokeStyle = hexA(colors().rel[e.type], 0.85);
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2, b.x, b.y);
@@ -305,7 +305,7 @@
     // 节点
     nodes.forEach(function (n) {
       var live = vis[n.id];
-      var color = n.cluster.cat.color;
+      var color = colors().cat[n.cluster.cat.id];
       var isHover = hovered === n;
       var isSelected = A.state.selectedId === n.id;
       var isNeighbor = hoverNeighbors[n.id];
@@ -370,21 +370,21 @@
       ctx.beginPath();
       ctx.moveTo(c.x - c.dir.x * (c.radius + 2), c.y - c.dir.y * (c.radius + 2));
       ctx.lineTo(lx + c.dir.x * 5, ly - 5 + c.dir.y * 5);
-      ctx.strokeStyle = hexA(c.cat.color, live ? 0.3 : 0.1);
+      ctx.strokeStyle = hexA(colors().cat[c.cat.id], live ? 0.3 : 0.1);
       ctx.lineWidth = 1;
       ctx.stroke();
 
       ctx.font = '600 13px "Songti SC","STSong","SimSun",serif';
       ctx.lineJoin = "round";
       ctx.lineWidth = 5;
-      ctx.strokeStyle = "rgba(251,248,241,.96)";
+      ctx.strokeStyle = hexA(colors().paper, 0.96);
       ctx.strokeText(c.cat.label, lx, ly);
-      ctx.fillStyle = hexA(c.cat.color, live ? 0.95 : 0.32);
+      ctx.fillStyle = hexA(colors().cat[c.cat.id], live ? 0.95 : 0.32);
       ctx.fillText(c.cat.label, lx, ly);
       ctx.font = '8.5px Georgia,serif';
       ctx.lineWidth = 3;
       ctx.strokeText(c.cat.index, lx, ly - 15);
-      ctx.fillStyle = hexA(c.cat.color, live ? 0.55 : 0.18);
+      ctx.fillStyle = hexA(colors().cat[c.cat.id], live ? 0.55 : 0.18);
       ctx.fillText(c.cat.index, lx, ly - 15);
     });
 
@@ -397,6 +397,25 @@
     var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
     return "rgba(" + r + "," + g + "," + b + "," + a + ")";
   }
+
+  /* canvas 不能用 CSS 变量，所以按当前主题读一次计算值并缓存；
+     主题切换时由 theme.js 调用 A.invalidateTheme() 清空。 */
+  var colorCache = null;
+  function colors() {
+    if (!colorCache) {
+      var paper = "#f2f1ed";
+      if (global.getComputedStyle) {
+        var v = global.getComputedStyle(document.documentElement).getPropertyValue("--paper");
+        if (v && v.trim()) paper = v.trim();
+      }
+      colorCache = { cat: {}, rel: {}, paper: paper };
+      T.categories.forEach(function (c) { colorCache.cat[c.id] = A.catHex(c.id, c.color); });
+      T.relationTypes.forEach(function (t) { colorCache.rel[t.id] = A.relHex(t.id, t.color); });
+    }
+    return colorCache;
+  }
+
+  A.invalidateTheme = function () { colorCache = null; };
 
   function showTip(node, clientX, clientY) {
     if (!tooltip) return;
@@ -469,7 +488,7 @@
     box.innerHTML = T.relationTypes.map(function (t) {
       return '<label class="relation-toggle' + (types[t.id] ? " is-on" : "") + '">' +
         '<input type="checkbox" data-type="' + t.id + '"' + (types[t.id] ? " checked" : "") + '>' +
-        '<span class="swatch" style="background:' + t.color + '"></span>' + t.label +
+        '<span class="swatch" style="background:' + A.relVar(t.id) + '"></span>' + t.label +
       '</label>';
     }).join("");
   }
@@ -478,7 +497,7 @@
     var legend = u.qs("#graph-legend");
     if (!legend) return;
     legend.innerHTML = T.categories.map(function (c) {
-      return '<span><i style="background:' + c.color + '"></i>' + c.index + " " + c.label + "</span>";
+      return '<span><i style="background:' + A.catVar(c.id) + '"></i>' + c.index + " " + c.label + "</span>";
     }).join("") + '<span style="margin-left:auto;color:var(--ink-3)">节点大小＝关系数 · 连线颜色＝关系类型</span>';
   }
 

@@ -162,7 +162,7 @@
 
     var y = TOP;
     L.lanes.forEach(function (lane) {
-      var color = lane.cat.color;
+      var color = A.catVar(lane.cat.id);
       out.push('<line class="tl-lane-rule" x1="' + LEFT + '" y1="' + (y + lane.height - 1) + '" x2="' + (W - RIGHT) + '" y2="' + (y + lane.height - 1) + '"/>');
       out.push('<text class="tl-lane-index" x="4" y="' + (y + 10) + '">' + lane.cat.index + '</text>');
       out.push('<text class="tl-lane-label" x="24" y="' + (y + 13) + '">' + esc(lane.cat.label) + '</text>');
@@ -181,7 +181,7 @@
         }
         out.push('<g class="tl-bar' + dim + active + '" data-id="' + s.id + '" tabindex="0" role="button" aria-label="' + esc(s.name.zh + "，" + s.periodText) + '">');
         out.push('<title>' + esc(s.name.zh + " · " + s.periodText + " · " + s.origin) + '</title>');
-        out.push('<rect x="' + item.x1 + '" y="' + yy + '" width="' + w + '" height="' + BAR_H + '" rx="1.5" fill="' + color + '" opacity="0.9"/>');
+        out.push('<rect x="' + item.x1 + '" y="' + yy + '" width="' + w + '" height="' + BAR_H + '" rx="1.5" style="fill:' + color + '" opacity="0.9"/>');
         out.push(label);
         out.push('</g>');
       });

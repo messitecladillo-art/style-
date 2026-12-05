@@ -3,8 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0b0a09">
   <title>艺格 · 世界艺术风格图谱</title>
+  <script>
+    /* 主题必须在样式生效前同步确定，否则首屏会闪一下浅色。默认暗场展厅，选择会被记住。 */
+    (function () {
+      var t = "dark";
+      try {
+        var s = localStorage.getItem("art-atlas-theme");
+        if (s === "light" || s === "dark") t = s;
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23b23a2c'/%3E%3Ctext x='16' y='23' font-family='Songti SC,serif' font-size='20' fill='%23fbf8f1' text-anchor='middle'%3E艺%3C/text%3E%3C/svg%3E">
   <meta name="description" content="从史前岩画到生成式界面，217 条世界艺术与设计风格的资料图谱。可按时期、地区、媒介与题材检索、筛选和对比。">
   <link rel="stylesheet" href="assets/css/tokens.css">
@@ -36,7 +48,11 @@
       </nav>
 
       <div class="header-meta">
-        <span><b id="meta-count">150</b> 条目</span>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="true" title="切换暗场展厅 / 暖纸档案">
+          <span class="theme-toggle-dot" aria-hidden="true"></span>
+          <span class="theme-toggle-text">展厅</span>
+        </button>
+        <span class="header-count"><b id="meta-count">150</b> 条目</span>
       </div>
     </div>
   </header>
@@ -46,17 +62,16 @@
     <section class="view" id="view-atlas" data-view="atlas">
       <div class="shell">
         <div class="hero">
-          <div class="hero-main">
-            <div class="hero-kicker">
-              <span class="eyebrow">A World Atlas of Visual Styles</span>
-            </div>
-            <h1 class="hero-title">世界艺术<br><span class="accent">风格图谱</span></h1>
-            <p class="hero-sub">
-              从拉斯科洞穴到生成式界面，汇集<strong>跨媒介、跨地域、跨时代</strong>的视觉语言。
-              每条都交代它何时何地出现、为什么长成这样，以及与谁相连。
-            </p>
+          <canvas class="hero-spectrum" id="hero-spectrum" aria-hidden="true"></canvas>
+          <div class="hero-kicker" data-reveal>
+            <span class="eyebrow">A World Atlas of Visual Styles</span>
           </div>
-          <div class="hero-side">
+          <h1 class="hero-title" data-reveal>世界艺术<br><span class="accent">风格图谱</span></h1>
+          <p class="hero-sub" data-reveal>
+            从拉斯科洞穴到生成式界面，汇集<strong>跨媒介、跨地域、跨时代</strong>的视觉语言。
+            每条都交代它何时何地出现、为什么长成这样，以及与谁相连。
+          </p>
+          <div class="hero-bar" data-reveal>
             <div class="search-box" role="search">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                 <circle cx="11" cy="11" r="6.5"></circle>
@@ -71,6 +86,10 @@
               <div class="hero-stat"><b id="stat-regions">10</b><span>个文化区</span></div>
               <div class="hero-stat"><b id="stat-span">4万年</b><span>时间跨度</span></div>
             </div>
+            <button type="button" class="hero-scroll" data-scroll-grid aria-label="向下浏览全部风格">
+              <span>向下浏览</span>
+              <span class="hero-scroll-arrow" aria-hidden="true">↓</span>
+            </button>
           </div>
         </div>
       </div>
@@ -233,7 +252,7 @@
 
     <section class="view" id="view-timeline" data-view="timeline" hidden>
       <div class="shell">
-        <div class="view-head">
+        <div class="view-head" data-reveal>
           <div class="titles">
             <span class="eyebrow">Chronology</span>
             <h1 class="view-title">时间轴</h1>
@@ -260,7 +279,7 @@
     <!-- ============ 关系图 ============ -->
     <section class="view" id="view-graph" data-view="graph" hidden>
       <div class="shell">
-        <div class="view-head">
+        <div class="view-head" data-reveal>
           <div class="titles">
             <span class="eyebrow">Lineage</span>
             <h1 class="view-title">谱系</h1>
@@ -296,7 +315,7 @@
     <!-- ============ 收藏 ============ -->
     <section class="view" id="view-saved" data-view="saved" hidden>
       <div class="shell">
-        <div class="view-head">
+        <div class="view-head" data-reveal>
           <div class="titles">
             <span class="eyebrow">Collection</span>
             <h1 class="view-title">收藏与笔记</h1>
@@ -336,7 +355,7 @@
     <!-- ============ 关于 ============ -->
     <section class="view" id="view-about" data-view="about" hidden>
       <div class="shell">
-        <div class="view-head">
+        <div class="view-head" data-reveal>
           <div class="titles">
             <span class="eyebrow">About the Atlas</span>
             <h1 class="view-title">关于这本图谱</h1>
@@ -360,7 +379,7 @@
     <!-- ============ 校订表 ============ -->
     <section class="view" id="view-review" data-view="review" hidden>
       <div class="shell">
-        <div class="view-head">
+        <div class="view-head" data-reveal>
           <div class="titles">
             <span class="eyebrow">Editorial Review</span>
             <h1 class="view-title">校订表</h1>
@@ -393,7 +412,7 @@
     <!-- ============ 对比 ============ -->
     <section class="view" id="view-compare" data-view="compare" hidden>
       <div class="shell">
-        <div class="compare-head">
+        <div class="compare-head" data-reveal>
           <div class="titles">
             <span class="eyebrow">Compare</span>
             <h1 class="view-title">并排对比</h1>
@@ -464,9 +483,12 @@
 
   <!-- 应用 -->
   <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/theme.js"></script>
+  <script defer src="assets/js/reveal.js"></script>
   <script defer src="assets/js/store.js"></script>
   <script defer src="assets/js/specimen.js"></script>
   <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/spectrum.js"></script>
   <script defer src="assets/js/search.js"></script>
   <script defer src="assets/js/router.js"></script>
   <script defer src="assets/js/a11y.js"></script>

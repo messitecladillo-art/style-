@@ -3,9 +3,11 @@
   position: sticky;
   top: 0;
   z-index: 60;
-  background: rgba(245, 241, 232, 0.95);
+  background: var(--glass);
   border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
 
 .header-inner {
@@ -130,19 +132,36 @@
 
 /* ---------- Hero ---------- */
 .hero {
-  padding: 52px 0 38px;
+  position: relative;
+  overflow: hidden;
+  /* 底部留出色带的高度，保证文字始终落在色带之上 */
+  padding: clamp(36px, 5.4vw, 88px) 0 clamp(100px, 12vw, 170px);
   border-bottom: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
-  gap: 56px;
-  align-items: center;
+  /* 建立独立层叠上下文：色带用负 z-index 垫在内容之下，内容无需各自定位 */
+  isolation: isolate;
+}
+
+/* 风格光谱：贴在首屏底部的流动色带，向上渐隐，不干扰文字 */
+.hero-spectrum {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  width: 100%;
+  height: clamp(88px, 11vw, 158px);
+  pointer-events: none;
+  /* 轻微柔化：把色块融成一条光带，而不是一排柱子 */
+  filter: blur(5px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.5) 38%, transparent 88%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.5) 38%, transparent 88%);
 }
 
 .hero-kicker {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: clamp(18px, 2.2vw, 32px);
 }
 
 .hero-kicker::before {
@@ -152,12 +171,13 @@
   background: var(--accent);
 }
 
+/* 超大衬线标题：字号随视口走，占据视觉重心 */
 .hero-title {
   font-family: var(--font-serif);
-  font-size: clamp(42px, 5.2vw, 72px);
+  font-size: clamp(52px, 10.5vw, 164px);
   font-weight: 400;
-  line-height: 1.06;
-  letter-spacing: -0.02em;
+  line-height: 0.98;
+  letter-spacing: var(--tracking-display);
 }
 
 .hero-title .accent {
@@ -165,10 +185,10 @@
 }
 
 .hero-sub {
-  margin-top: 20px;
-  max-width: 56ch;
-  font-size: 14px;
-  line-height: 1.95;
+  margin-top: clamp(20px, 2.4vw, 36px);
+  max-width: 50ch;
+  font-size: var(--fs-lead);
+  line-height: 1.8;
   color: var(--ink-2);
 }
 
@@ -177,11 +197,54 @@
   font-weight: 500;
 }
 
-.hero-side {
+.hero-bar {
+  margin-top: clamp(28px, 3.4vw, 52px);
   display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding-bottom: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(20px, 3vw, 48px);
+}
+
+.hero-bar .search-box {
+  flex: 1 1 360px;
+  max-width: 540px;
+}
+
+/* 滚动引导：作为 hero-bar 的常规流元素放在右端，不做绝对定位（避免与搜索框重叠） */
+.hero-scroll {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur) var(--ease);
+}
+
+.hero-scroll:hover {
+  color: var(--ink);
+}
+
+.hero-scroll:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.hero-scroll-arrow {
+  display: inline-block;
+  transition: transform var(--dur) var(--ease);
+}
+
+.hero-scroll:hover .hero-scroll-arrow {
+  transform: translateY(3px);
 }
 
 .search-box {
@@ -190,10 +253,10 @@
   gap: 12px;
   padding: 0 16px;
   height: 54px;
-  background: #fffdf8;
-  border: 1px solid var(--ink);
+  background: var(--field-solid);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
-  transition: box-shadow var(--dur) var(--ease);
+  transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
 
 .search-box:focus-within {
@@ -229,32 +292,33 @@
   border: 1px solid var(--line);
   border-radius: 2px;
   padding: 2px 6px;
-  background: var(--paper);
+  background: var(--field-solid);
 }
 
 .hero-stats {
   display: flex;
-  gap: 28px;
-  padding-top: 2px;
+  gap: clamp(22px, 2.8vw, 44px);
 }
 
 .hero-stat {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
+/* 大数字用衬线，标签用等宽小字 —— 极端字号对比 */
 .hero-stat b {
   font-family: var(--font-serif);
-  font-size: 23px;
+  font-size: clamp(26px, 2.6vw, 40px);
   font-weight: 400;
-  line-height: 1.1;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .hero-stat span {
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--ink-3);
 }
@@ -438,7 +502,7 @@
 
 .filter-option:hover {
   color: var(--ink);
-  background: rgba(216, 208, 191, 0.22);
+  background: var(--wash);
 }
 
 .filter-option input {
@@ -652,10 +716,10 @@
 
 .view-title {
   font-family: var(--font-serif);
-  font-size: clamp(32px, 3.6vw, 48px);
+  font-size: clamp(40px, 5.4vw, 96px);
   font-weight: 400;
-  line-height: 1.12;
-  letter-spacing: -0.01em;
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display);
   margin-top: 10px;
 }
 
@@ -672,16 +736,6 @@
 }
 
 @media (max-width: 1100px) {
-  .hero {
-    grid-template-columns: 1fr;
-    gap: 34px;
-    padding-top: 44px;
-  }
-
-  .hero-side {
-    max-width: 620px;
-  }
-
   .atlas-body {
     grid-template-columns: 200px minmax(0, 1fr);
     gap: 30px;
@@ -755,7 +809,7 @@
     position: fixed;
     inset: 0;
     z-index: 90;
-    background: rgba(25, 23, 19, 0.38);
+    background: var(--scrim);
     opacity: 0;
     pointer-events: none;
     transition: opacity 200ms var(--ease);
@@ -791,16 +845,24 @@
 }
 
 @media (max-width: 640px) {
-  .hero-title {
-    font-size: 38px;
+  .hero-bar {
+    gap: 22px;
+  }
+
+  .hero-bar .search-box {
+    flex-basis: 100%;
+    max-width: none;
   }
 
   .hero-stats {
     gap: 20px;
+    flex-wrap: wrap;
   }
 
-  .hero-stat b {
-    font-size: 20px;
+  /* 窄屏：引导换行后靠左，避免被推到行尾 */
+  .hero-scroll {
+    margin-left: 0;
+    margin-top: 4px;
   }
 
   .site-footer {

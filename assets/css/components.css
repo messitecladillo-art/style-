@@ -70,30 +70,22 @@
 /* ---------- 卡片 ---------- */
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 34px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 46px 28px;
 }
 
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--ink);
-  padding-top: 9px;
+  border-top: 1px solid var(--line-strong);
+  padding-top: 10px;
   min-width: 0;
-  animation: card-in 420ms var(--ease) both;
-  animation-delay: calc(min(var(--i, 0), 12) * 18ms);
+  transition: border-color var(--dur) var(--ease);
 }
 
-@keyframes card-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.card:hover {
+  border-top-color: var(--accent);
 }
 
 .card-media {
@@ -119,12 +111,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 620ms var(--ease), filter var(--dur) var(--ease);
+  transition: transform 720ms var(--ease), filter var(--dur) var(--ease);
 }
 
 .card:hover .card-media img,
 .card:hover .card-media > svg {
-  transform: scale(1.025);
+  transform: scale(1.045);
 }
 
 .card-index {
@@ -132,11 +124,12 @@
   top: 7px;
   left: 7px;
   z-index: 2;
-  padding: 3px 6px;
-  background: rgba(245, 241, 232, 0.92);
-  font-family: var(--font-latin);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  padding: 3px 7px;
+  background: var(--chip);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   color: var(--ink-2);
   line-height: 1.3;
 }
@@ -150,7 +143,7 @@
   height: 27px;
   display: grid;
   place-items: center;
-  background: rgba(245, 241, 232, 0.9);
+  background: var(--chip);
   border-radius: 50%;
   color: var(--ink-2);
   transition: all var(--dur) var(--ease);
@@ -162,7 +155,7 @@
 }
 
 .card-fav:hover {
-  background: #fff;
+  background: var(--chip-solid);
   color: var(--accent);
   transform: scale(1.06);
 }
@@ -181,7 +174,7 @@
   bottom: 7px;
   z-index: 3;
   padding: 3px 7px;
-  background: rgba(245, 241, 232, 0.92);
+  background: var(--chip);
   border: 1px solid var(--line);
   font-size: 10px;
   color: var(--ink-2);
@@ -198,9 +191,9 @@
 }
 
 .card-compare.is-added {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  background: var(--paper-3);
+  border-color: var(--accent);
+  color: var(--ink);
 }
 
 .card-body {
@@ -242,10 +235,10 @@
 }
 
 .card-en {
-  margin-top: 3px;
-  font-family: var(--font-latin);
-  font-size: 9px;
-  letter-spacing: 0.16em;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-3);
   line-height: 1.4;
@@ -481,7 +474,7 @@
   padding: 70px 20px;
   text-align: center;
   border: 1px dashed var(--line-strong);
-  background: rgba(237, 231, 218, 0.35);
+  background: var(--wash);
 }
 
 .empty h3 {
@@ -550,7 +543,7 @@
   gap: 12px;
   height: 48px;
   padding: 0 20px;
-  background: rgba(245, 241, 232, 0.96);
+  background: var(--glass-solid);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(8px);
 }
@@ -786,7 +779,7 @@
 .palette-swatch i {
   display: block;
   height: 52px;
-  border: 1px solid rgba(25, 23, 19, 0.12);
+  border: 1px solid var(--on-image);
 }
 
 .palette-swatch span {
@@ -881,7 +874,7 @@
   min-height: 88px;
   resize: vertical;
   padding: 11px 12px;
-  background: rgba(255, 253, 248, 0.6);
+  background: var(--field);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   font-size: 12.5px;
@@ -950,8 +943,8 @@
   gap: 10px;
   max-width: calc(100vw - 32px);
   padding: 9px 10px 9px 16px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--tray-bg);
+  color: var(--tray-fg);
   border-radius: 3px;
   box-shadow: 0 14px 40px rgba(25, 23, 19, 0.28);
   visibility: hidden;
@@ -996,7 +989,7 @@ body.has-tray {
   padding: 4px 8px;
   background: rgba(245, 241, 232, 0.12);
   border: 1px solid rgba(245, 241, 232, 0.25);
-  color: var(--paper);
+  color: var(--tray-fg);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -1013,8 +1006,8 @@ body.has-tray {
 
 .compare-tray .btn {
   height: 30px;
-  border-color: rgba(245, 241, 232, 0.4);
-  color: var(--paper);
+  border-color: rgba(242, 241, 237, 0.4);
+  color: var(--tray-fg);
   font-size: 11px;
 }
 
@@ -1072,7 +1065,7 @@ body.has-tray {
 }
 
 .data-table tbody tr:hover {
-  background: rgba(237, 231, 218, 0.5);
+  background: var(--wash-strong);
 }
 
 .data-table .num {
@@ -1159,5 +1152,109 @@ body.has-tray {
 
   .meta-item:nth-child(even) {
     padding-left: 10px;
+  }
+}
+
+/* ---------- 主题切换 ---------- */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px 0 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+.theme-toggle:hover {
+  color: var(--ink);
+  border-color: var(--ink-3);
+  background: var(--paper-2);
+}
+
+.theme-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.theme-toggle-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.theme-toggle[aria-pressed="false"] .theme-toggle-dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.theme-toggle:active .theme-toggle-dot {
+  transform: scale(0.82);
+}
+
+.header-count {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.header-count b {
+  font-family: var(--font-latin);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .theme-toggle-text {
+    display: none;
+  }
+
+  .theme-toggle {
+    padding: 0 10px;
+  }
+}
+
+/* ---------- 滚动揭示 ----------
+   初始位移 + 模糊 + 透明，进入视口后由 reveal.js 加 .is-in。
+   --dl 是同一批元素的错峰延迟，由脚本按序号写入。 */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(var(--reveal-y));
+  filter: blur(var(--reveal-blur));
+  transition:
+    opacity 700ms var(--ease),
+    transform 700ms var(--ease),
+    filter 700ms var(--ease);
+  transition-delay: var(--dl, 0ms);
+}
+
+[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
   }
 }
