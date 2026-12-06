@@ -4406,3 +4406,151 @@ body:has(#view-ui:not([hidden])).has-tray { padding-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
   .aih-state { transition: none; }
 }
+
+/* ============================================================
+   条目级设计变体（data-v-*）
+   19 个族决定「这类视觉语言长什么样」，这十个维度让同族条目彼此不同
+   （classical 有 46 条，没有变体的话它们会长得一模一样）。
+   全部由 uilang.js 的 variant() 按条目 id 确定性派生，纯令牌模式下不输出。
+   骨架与密度只在桌面画布生效 —— 平板 / 手机本就单列，保留会破坏响应式；
+   组件形态类在所有画布生效。
+   ============================================================ */
+
+/* ---------- 骨架：英雄区列比例与顺序（仅桌面） ---------- */
+.uip-root[data-w="desktop"][data-v-skel="reverse"] .uip-hero { grid-template-columns: 0.95fr 1.05fr; }
+.uip-root[data-w="desktop"][data-v-skel="reverse"] .uip-hero-copy { order: 2; }
+.uip-root[data-w="desktop"][data-v-skel="reverse"] .uip-hero-art { order: 1; }
+
+.uip-root[data-w="desktop"][data-v-skel="wide"] .uip-hero { grid-template-columns: 1.55fr 0.75fr; }
+.uip-root[data-w="desktop"][data-v-skel="wide"] .uip-hero-art .uip-art-block { height: 216px; }
+
+.uip-root[data-w="desktop"][data-v-skel="stack"] .uip-hero { grid-template-columns: 1fr; gap: 26px; }
+.uip-root[data-w="desktop"][data-v-skel="stack"] .uip-hero-art .uip-art-block { height: 188px; }
+.uip-root[data-w="desktop"][data-v-skel="stack"] .uip-h1 { max-width: 22em; }
+
+.uip-root[data-w="desktop"][data-v-skel="tight"] .uip-hero { grid-template-columns: 0.8fr 1.2fr; gap: 30px; }
+.uip-root[data-w="desktop"][data-v-skel="tight"] .uip-hero-art .uip-art-block { height: 304px; }
+
+/* ---------- 密度：间距节奏（仅桌面） ---------- */
+.uip-root[data-w="desktop"][data-v-density="tight"] .uip-nav { padding: 14px 40px; }
+.uip-root[data-w="desktop"][data-v-density="tight"] .uip-hero { padding: 34px 40px 26px; gap: 32px; }
+.uip-root[data-w="desktop"][data-v-density="tight"] .uip-cards { padding: 22px 40px; gap: 14px; }
+.uip-root[data-w="desktop"][data-v-density="tight"] .uip-stats { margin: 0 40px; }
+.uip-root[data-w="desktop"][data-v-density="tight"] .uip-stat { padding: 12px 0; }
+.uip-root[data-w="desktop"][data-v-density="tight"] .uip-h1 { font-size: 34px; }
+.uip-root[data-w="desktop"][data-v-density="tight"] .uip-card { padding: 11px; }
+
+.uip-root[data-w="desktop"][data-v-density="loose"] .uip-nav { padding: 26px 56px; }
+.uip-root[data-w="desktop"][data-v-density="loose"] .uip-hero { padding: 80px 56px 58px; gap: 64px; }
+.uip-root[data-w="desktop"][data-v-density="loose"] .uip-cards { padding: 52px 56px; gap: 26px; }
+.uip-root[data-w="desktop"][data-v-density="loose"] .uip-stats { margin: 0 56px; }
+.uip-root[data-w="desktop"][data-v-density="loose"] .uip-stat { padding: 26px 0; }
+.uip-root[data-w="desktop"][data-v-density="loose"] .uip-h1 { font-size: 46px; }
+.uip-root[data-w="desktop"][data-v-density="loose"] .uip-card { padding: 20px; }
+
+/* ---------- 按钮形态 ---------- */
+.uip-root[data-v-btn="square"] .uip-btn { border-radius: 0; }
+.uip-root[data-v-btn="pill"] .uip-btn { border-radius: 999px; padding: 0 26px; }
+.uip-root[data-v-btn="arch"] .uip-btn { border-radius: 22px 22px 3px 3px; height: 46px; }
+.uip-root[data-v-btn="cut"] .uip-btn {
+  border-radius: 0;
+  clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
+}
+.uip-root[data-v-btn="ghost"] .uip-btn {
+  background: transparent;
+  color: var(--u-accent);
+  box-shadow: inset 0 0 0 2px var(--u-accent);
+}
+.uip-root[data-v-btn="ghost"] .uip-btn-ghost {
+  color: var(--u-ink);
+  box-shadow: inset 0 0 0 1px var(--u-line);
+}
+
+/* ---------- 卡片框形 ---------- */
+.uip-root[data-v-card="double"] .uip-card,
+.uip-root[data-v-card="double"] .uip-kpi,
+.uip-root[data-v-card="double"] .uip-panel {
+  box-shadow: inset 0 0 0 4px var(--u-surface), inset 0 0 0 5px var(--u-line);
+}
+.uip-root[data-v-card="lift"] .uip-card,
+.uip-root[data-v-card="lift"] .uip-kpi,
+.uip-root[data-v-card="lift"] .uip-panel {
+  border-color: transparent;
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+.uip-root[data-v-card="bare"] .uip-card,
+.uip-root[data-v-card="bare"] .uip-kpi,
+.uip-root[data-v-card="bare"] .uip-panel {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  border-top: 1px solid var(--u-line);
+}
+
+/* ---------- 标题处理 ---------- */
+.uip-root[data-v-title="wide"] .uip-h1 { letter-spacing: 0.08em; font-weight: 500; }
+.uip-root[data-v-title="italic"] .uip-h1 { font-style: italic; letter-spacing: -0.01em; }
+.uip-root[data-v-title="caps"] .uip-h1 { letter-spacing: 0.16em; font-size: 32px; font-weight: 700; }
+
+/* ---------- 主视觉框形（只作用于英雄区主视觉，不影响卡片缩略图与侧栏小图） ---------- */
+.uip-root[data-v-media="round"] .uip-hero-art .uip-art-block {
+  /* 用固定宽高而不是 aspect-ratio：主视觉内容是绝对定位的，height:auto 会塌陷 */
+  width: min(268px, 100%);
+  height: 268px;
+  border-radius: 50%;
+  margin-inline: auto;
+}
+.uip-root[data-v-media="arch"] .uip-hero-art .uip-art-block { border-radius: 160px 160px 4px 4px; }
+.uip-root[data-v-media="tilt"] .uip-hero-art .uip-art-block {
+  border-radius: 0;
+  clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+}
+.uip-root[data-v-media="letterbox"] .uip-hero-art .uip-art-block { height: 176px; }
+
+/* ---------- 装饰层位置（落地页） ---------- */
+.uip-root[data-v-decor="tl"] .uip-ritual[data-view="landing"] .uip-ritual-inner {
+  top: 58px; left: 4%; right: auto; bottom: auto;
+}
+.uip-root[data-v-decor="tr"] .uip-ritual[data-view="landing"] .uip-ritual-inner {
+  top: 58px; right: 4%; left: auto; bottom: auto;
+}
+.uip-root[data-v-decor="bl"] .uip-ritual[data-view="landing"] .uip-ritual-inner {
+  bottom: 28px; left: 4%; top: auto; right: auto;
+}
+.uip-root[data-v-decor="br"] .uip-ritual[data-view="landing"] .uip-ritual-inner {
+  bottom: 28px; right: 4%; top: auto; left: auto;
+}
+
+/* ---------- 导航形态 ---------- */
+.uip-root[data-v-nav="pills"] .uip-links span {
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: var(--u-surface2);
+}
+.uip-root[data-v-nav="pills"] .uip-links span:first-child {
+  background: var(--u-accent);
+  color: var(--u-accent-ink);
+}
+.uip-root[data-v-nav="underline"] .uip-links span {
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+}
+.uip-root[data-v-nav="underline"] .uip-links span:first-child { border-bottom-color: var(--u-accent); }
+
+/* ---------- 统计块形态 ---------- */
+.uip-root[data-v-stat="boxed"] .uip-stat {
+  background: var(--u-surface);
+  border: var(--u-border);
+  border-radius: var(--u-radius);
+  padding: 16px;
+  margin: 10px 0;
+}
+.uip-root[data-v-stat="boxed"] .uip-stat + .uip-stat { border-left: var(--u-border); margin-left: 10px; }
+.uip-root[data-v-stat="ruled"] .uip-stat { border-left: 0; border-top: 3px solid var(--u-accent); padding-top: 14px; }
+.uip-root[data-v-stat="ruled"] .uip-stat + .uip-stat { border-left: 0; padding-left: 0; }
+.uip-root[data-v-stat="accent"] .uip-stat b { color: var(--u-accent); font-size: 30px; }
+
+/* ---------- 图表编排（数据由 JS 决定，这里只调形状） ---------- */
+.uip-bars[data-v-bars="flat"] i { border-radius: 0; }
+.uip-bars[data-v-bars="wave"] i { border-radius: 999px 999px 0 0; }

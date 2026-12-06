@@ -447,6 +447,7 @@
   }
 
   function rootAttrs(t, band, g, plain, view, L, motionOn) {
+    var V = L.variant || {};
     return ' data-theme="' + (t.dark ? "dark" : "light") + '" data-w="' + band +
       '" data-pattern="' + (t.pattern || "none") + '"' +
       (plain ? ' data-grammar="none"' :
@@ -455,7 +456,13 @@
         '" data-rule="' + g.rule + '"') +
       ' data-skin="' + L.key + '" data-view="' + view +
       '" data-motion="' + L.motionKey + '" data-seed="' + L.params.seed +
-      '" data-motion-on="' + (motionOn ? "1" : "0") + '"';
+      '" data-motion-on="' + (motionOn ? "1" : "0") + '"' +
+      /* 条目级设计变体：同族条目靠这十个维度彼此区分；纯令牌模式下不加 */
+      (plain ? "" :
+        ' data-v-skel="' + V.skel + '" data-v-btn="' + V.btn + '" data-v-card="' + V.card +
+        '" data-v-title="' + V.title + '" data-v-density="' + V.density +
+        '" data-v-media="' + V.media + '" data-v-decor="' + V.decor +
+        '" data-v-bars="' + V.bars + '" data-v-nav="' + V.nav + '" data-v-stat="' + V.stat + '"');
   }
 
   function motifBackdrop(g, plain) {

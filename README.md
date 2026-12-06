@@ -95,6 +95,27 @@ docs/                       内容计划与维护手册
 
 `assets/js/reveal.js` 用 IntersectionObserver 只对进入视口的元素播放入场（位移 + 模糊 + 透明度），同一批按序号错峰写入 `--dl`，滚到底部有兜底保证不遗漏。「减少动态效果」时全部直接显示。`#/ui` 工作台是工具界面，不参与揭示。
 
+### 条目级设计变体
+
+19 个族只决定「这类视觉语言长什么样」，但 classical 有 46 条、construct 有 22 条 —— 只靠族级皮肤它们会长得一模一样。`uilang.js` 的 `variant(style)` 因此按条目 id 派生十个维度：
+
+| 维度 | 取值 | 影响 |
+| --- | --- | --- |
+| `skel` | columns / reverse / stack / wide / tight | 英雄区列比例与图文顺序（仅桌面画布） |
+| `btn` | square / pill / arch / cut / ghost | 按钮形态 |
+| `card` | line / double / lift / bare | 卡片框形 |
+| `title` | normal / wide / italic / caps | 标题字距、字重与斜体 |
+| `density` | tight / normal / loose | 间距节奏（仅桌面画布） |
+| `media` | rect / round / arch / tilt / letterbox | 主视觉框形 |
+| `decor` | tl / tr / bl / br | 装饰层落在哪一角 |
+| `bars` | asc / desc / wave / flat | 图表编排（柱数与高度由独立哈希决定） |
+| `nav` | inline / pills / underline | 导航形态 |
+| `stat` | plain / boxed / ruled / accent | 统计块形态 |
+
+组合数超过 115 万，**217 条的变体指纹互不相同**，图表数据也逐条唯一（`.preview/verify-unique.cjs` 校验）。变体只做族内变奏，不改变族的纹理、框形与动效配方。AI 交接的规则包会把这十项写进 `CLAUDE.md` 与 Cursor 规则，模型照着写才不会和同族其它风格撞脸。
+
+哈希必须用 `Math.imul` 加 murmur3 雪崩终结器 —— 早期版本用普通乘法，数值超过 2^53 后丢失低位精度，取模严重偏斜（`card` 的 `bare` 从未出现过）。
+
 ## 界面工作台（给前端选型用）
 
 `#/ui` 把每条风格当作一套设计系统的输入，输出**四层**可看的差异：设计令牌、视觉证据、视觉语法、设计语言；第五个标签再把它们**编译成给 AI 的约束**，并验收生成结果。左侧风格列表可搜索、按类别筛选，为下面五个标签共用；切换标签不会丢掉当前风格。状态写进路由 `s` / `layout` / `theme` / `device` / `tab` / `motif` / `motion` 参数，链接可直接分享（`tab=handoff` 直达 AI 交接）。

@@ -334,16 +334,6 @@
   };
 
   /* ---------- 条目级稳定种子 ---------- */
-  function seedOf(style) {
-    var s = String(style.id || style.name.zh || "x");
-    var h = 2166136261;
-    for (var i = 0; i < s.length; i++) {
-      h ^= s.charCodeAt(i);
-      h = (h * 16777619) >>> 0;
-    }
-    return h >>> 0;
-  }
-
   function params(style) {
     var h = seedOf(style);
     return {
@@ -353,6 +343,57 @@
       shift: (h >> 8) % 36,
       phase: (h >> 12) % 100
     };
+  }
+
+  /* ============================================================
+     条目级设计变体
+     19 个族只决定「这类视觉语言长什么样」，同族条目仍需彼此区分
+     （classical 有 46 条、construct 22 条）。每个维度用「条目 id + 维度名」
+     独立哈希，避免维度之间相关；组合数 115 万，远超 217 条。
+     变体只做族内变奏，不改变族的纹理、框形与动效配方。
+     ============================================================ */
+  var VARIANTS = {
+    skel: ["columns", "reverse", "stack", "wide", "centered"],   // 英雄区骨架
+    btn: ["square", "pill", "arch", "cut", "ghost"],            // 按钮形态
+    card: ["line", "double", "lift", "bare"],                   // 卡片框形
+    title: ["normal", "wide", "italic", "caps"],                // 标题处理
+    density: ["tight", "normal", "loose"],                      // 间距密度
+    media: ["rect", "round", "arch", "tilt", "letterbox"],      // 主视觉框形
+    decor: ["tl", "tr", "bl", "br"],                            // 装饰层位置
+    bars: ["asc", "desc", "wave", "flat"],                      // 图表编排
+    nav: ["inline", "pills", "underline"],                      // 导航形态
+    stat: ["plain", "boxed", "ruled", "accent"]                 // 统计块形态
+  };
+  var VARIANT_KEYS = Object.keys(VARIANTS);
+
+  function hashStr(s) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      /* 必须用 Math.imul：普通乘法在 h 较大时会超出 2^53 丢失低位精度，导致取模严重偏斜 */
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    /* 雪崩终结器（murmur3 finalizer），让低位也充分混合 */
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x85ebca6b) >>> 0;
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xc2b2ae35) >>> 0;
+    h ^= h >>> 16;
+    return h >>> 0;
+  }
+
+  function seedOf(style) {
+    return hashStr(String(style.id || (style.name && style.name.zh) || "x"));
+  }
+
+  function variant(style) {
+    var id = String(style.id || (style.name && style.name.zh) || "x");
+    var out = {};
+    VARIANT_KEYS.forEach(function (k) {
+      out[k] = VARIANTS[k][hashStr(id + "#" + k) % VARIANTS[k].length];
+    });
+    out.key = VARIANT_KEYS.map(function (k) { return out[k]; }).join(".");
+    return out;
   }
 
   /* ---------- 解析 ---------- */
@@ -369,6 +410,7 @@
       motion: m,
       motionKey: skin.motion,
       params: params(style),
+      variant: variant(style),
       plain: !!plain
     };
   }
@@ -452,12 +494,34 @@
       '<div class="uip-ritual-inner">' + inner + '</div></div>';
   }
 
-  /* ---------- 仪表盘图表：形状随族变化 ---------- */
+  /* ---------- 仪表盘图表：形状随族变化，编排随条目变化 ---------- */
   function chart(style, values, L) {
     var d = L.plain ? "bar" : L.skin.chart;
-    return '<div class="uip-bars" data-chart="' + d + '">' +
-      values.map(function (h, i) {
-        return '<i style="height:' + h + '%;--u-i:' + i + ';opacity:' + (0.45 + i * 0.07).toFixed(2) + '"></i>';
+    var mode = L.plain ? "asc" : (L.variant ? L.variant.bars : "asc");
+    /* 用独立哈希而不是 params.seed：seed 值域只有 1000，217 条会撞，
+       撞了的话两条的图表就完全一样 */
+    var id = String(style.id || (style.name && style.name.zh) || "x");
+    var h = hashStr(id + "#chart");
+    var n = 5 + (h % 5); /* 5–9 根 */
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var k = n > 1 ? i / (n - 1) : 0;
+      var jitter = hashStr(id + "#bar" + i) % 9;
+      var v;
+      if (mode === "asc") v = 26 + k * 62 + jitter;
+      else if (mode === "desc") v = 88 - k * 62 + jitter;
+      else if (mode === "wave") {
+        /* 相位、振幅、频率都要有自由度：只变相位的话组合数太少，54 条 wave 会大量相撞 */
+        var phase = ((h >>> 8) % 360) * Math.PI / 180;
+        var amp = 24 + ((h >>> 16) % 16);
+        var freq = 1 + ((h >>> 4) % 2);
+        v = 54 + Math.round(Math.sin(k * Math.PI * 2 * freq + phase) * amp) + jitter;
+      } else v = 52 + (hashStr(id + "#flat" + i) % 22);
+      out.push(Math.max(8, Math.min(96, Math.round(v))));
+    }
+    return '<div class="uip-bars" data-chart="' + d + '" data-v-bars="' + mode + '">' +
+      out.map(function (h2, i) {
+        return '<i style="height:' + h2 + '%;--u-i:' + i + ';opacity:' + (0.45 + i * 0.07).toFixed(2) + '"></i>';
       }).join("") + '</div>';
   }
 
@@ -479,6 +543,7 @@
       motion: L.motion,
       motionKey: L.motionKey,
       params: L.params,
+      variant: L.variant,
       seedText: String(style.id || "") + " → " + L.params.seed
     };
   }
@@ -486,6 +551,8 @@
   A.uiLang = {
     SKINS: SKINS,
     MOTIONS: MOTIONS,
+    VARIANTS: VARIANTS,
+    VARIANT_KEYS: VARIANT_KEYS,
     VIEW_LABEL: VIEW_LABEL,
     resolve: resolve,
     motionVars: motionVars,
@@ -493,6 +560,7 @@
     chart: chart,
     describe: describe,
     seedOf: seedOf,
+    variant: variant,
     keys: Object.keys(SKINS)
   };
 })(window);

@@ -293,6 +293,33 @@
     return intent(style).ban.map(function (b) { return "- " + b; });
   }
 
+  /* 条目级变体：把 uilang 派生的十个维度翻译成可执行的实现要求，
+     否则模型只会照着族级规则写，217 条里同族的会长得一模一样。 */
+  var VARIANT_LABEL = {
+    skel: "英雄区骨架", btn: "按钮形态", card: "卡片框形", title: "标题处理",
+    density: "间距密度", media: "主视觉框形", decor: "装饰层位置", bars: "图表编排",
+    nav: "导航形态", stat: "统计块形态"
+  };
+  var VARIANT_DESC = {
+    skel: { columns: "文案与主视觉左右分栏", reverse: "主视觉在左、文案在右", stack: "文案在上、主视觉在下", wide: "文案栏明显更宽", tight: "主视觉栏更宽" },
+    btn: { square: "直角矩形", pill: "胶囊形", arch: "上缘拱起", cut: "对角切角", ghost: "无填充、仅描边" },
+    card: { line: "单线边框", double: "内嵌双层画框", lift: "无边框、靠投影浮起", bare: "无边框无底色，只留顶部细线" },
+    title: { normal: "常规字距与字重", wide: "加大字距、减轻字重", italic: "斜体", caps: "宽字距粗体" },
+    density: { tight: "紧凑（约为标准的 0.7 倍）", normal: "标准", loose: "舒展（约为标准的 1.4 倍）" },
+    media: { rect: "直角", round: "正圆", arch: "上缘尖拱", tilt: "左右斜切", letterbox: "宽银幕遮幅" },
+    decor: { tl: "左上角", tr: "右上角", bl: "左下角", br: "右下角" },
+    bars: { asc: "由低到高递增", desc: "由高到低递减", wave: "起伏波动", flat: "大致平齐" },
+    nav: { inline: "纯文字行内排列", pills: "胶囊底色，当前项用强调色", underline: "当前项用强调色下划线" },
+    stat: { plain: "无框", boxed: "带边框与底色", ruled: "顶部一条强调线", accent: "数字用强调色" }
+  };
+
+  function variantLines(style) {
+    var v = A.uiLang.variant(style);
+    return A.uiLang.VARIANT_KEYS.map(function (k) {
+      return "- **" + VARIANT_LABEL[k] + "**：" + (VARIANT_DESC[k][v[k]] || v[k]);
+    });
+  }
+
   function rules(style, theme, key) {
     var it = intent(style), risk = A.aiRisk.forStyle(style);
     var css = tokenBlock(style, theme);
@@ -338,6 +365,7 @@
         "alwaysApply: true\n" +
         "---\n\n" + head +
         "\n## 必须遵守\n\n" + contractLines(style).join("\n") + "\n\n" +
+        "## 条目级变体（这条风格独有）\n\n" + variantLines(style).join("\n") + "\n\n" +
         "## 状态与异常\n\n" + stateLines(style).join("\n") + "\n\n" +
         "## 禁止\n\n" + banLines(style).join("\n") + "\n\n" +
         "## 验收\n\n- 参考 acceptance.md 逐项勾选后才算完成\n" +
@@ -356,17 +384,20 @@
       "## 2. 唯一事实源：设计令牌\n\n" +
       "所有颜色、圆角、字体、间距必须引用下列变量，**禁止硬编码**：\n\n```css\n" + css + "\n```\n\n" +
       "## 3. 组件契约\n\n" + contractLines(style).join("\n") + "\n\n" +
-      "## 4. 状态与异常（默认只做第 1 条是不够的）\n\n" + stateLines(style).join("\n") + "\n\n" +
-      "## 5. 禁止清单\n\n" + banLines(style).join("\n") + "\n\n" +
-      "## 6. 无障碍硬门槛\n\n" +
+      "## 4. 条目级变体（这条风格独有，必须逐项落实）\n\n" +
+      "同一个语法族里有几十条风格，靠下面十项彼此区分。**不要按族级通例写**——照通例写出来的会和同族其它风格一模一样：\n\n" +
+      variantLines(style).join("\n") + "\n\n" +
+      "## 5. 状态与异常（默认只做第 1 条是不够的）\n\n" + stateLines(style).join("\n") + "\n\n" +
+      "## 6. 禁止清单\n\n" + banLines(style).join("\n") + "\n\n" +
+      "## 7. 无障碍硬门槛\n\n" +
       "- 正文 ≥4.5:1、控件边界 ≥3:1；正文不小于 16px（本项目规格见 acceptance.md）\n" +
       "- 使用原生 button / input / label；图标按钮必须有可访问名称；焦点环可见\n" +
       "- 所有循环动效提供 `prefers-reduced-motion` 降级\n\n" +
-      "## 7. 验证闭环\n\n" +
+      "## 8. 验证闭环\n\n" +
       "写完 CSS 后**必须**在浏览器里渲染并截图，与参考样张叠图比对；\n" +
       "模型看不到自己写的结果，这一步不能省略，也不能用「看起来没问题」代替。\n" +
       "把最终 CSS 贴回艺格工作台的「回贴比对」逐项核对后再回报完成。\n\n" +
-      "## 8. 判断线\n\n" +
+      "## 9. 判断线\n\n" +
       "- 本风格 AI 友好度 " + risk.score + " 分 → " + risk.verdict + "（经验返工 " + risk.rework + "）\n" +
       "- " + risk.decision + "\n" +
       "- 若实际改动超过 50%，停止迭代改手写。\n\n" +
