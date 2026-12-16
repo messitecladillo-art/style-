@@ -4554,3 +4554,666 @@ body:has(#view-ui:not([hidden])).has-tray { padding-bottom: 0; }
 /* ---------- 图表编排（数据由 JS 决定，这里只调形状） ---------- */
 .uip-bars[data-v-bars="flat"] i { border-radius: 0; }
 .uip-bars[data-v-bars="wave"] i { border-radius: 999px 999px 0 0; }
+
+/* ============================================================
+   风格适配（#/adapt）
+   ============================================================ */
+
+.adapt-step {
+  padding: 34px 0 38px;
+  border-bottom: 1px solid var(--line);
+}
+
+.adapt-step[hidden] {
+  display: none;
+}
+
+.adapt-step-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  margin-bottom: 20px;
+}
+
+.adapt-step-head--sub {
+  margin-top: 40px;
+}
+
+.adapt-step-head h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.adapt-num {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+.adapt-samples {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adapt-hint {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* ---- 输入 ---- */
+.adapt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.adapt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.adapt-label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.adapt-label em {
+  font-style: normal;
+  color: var(--ink-3);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.adapt-field textarea {
+  width: 100%;
+  min-height: 260px;
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--field-solid);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  resize: vertical;
+  tab-size: 2;
+}
+
+.adapt-field textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.adapt-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.adapt-file {
+  cursor: pointer;
+}
+
+.adapt-status {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.adapt-status.is-err {
+  color: var(--accent);
+}
+
+/* ---- 选风格 ---- */
+.adapt-pick-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-bottom: 16px;
+}
+
+.adapt-search {
+  flex: 1 1 320px;
+  max-width: 460px;
+  height: 46px;
+}
+
+.adapt-current {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.adapt-current-sw,
+.adapt-style-sw {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.adapt-current-sw i,
+.adapt-style-sw i {
+  width: 12px;
+  height: 22px;
+  display: block;
+}
+
+.adapt-style-sw i {
+  width: 8px;
+  height: 16px;
+}
+
+.adapt-current-name {
+  font-family: var(--font-serif);
+  font-size: 18px;
+}
+
+.adapt-current-en {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.adapt-style-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.adapt-style {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  text-align: left;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.adapt-style:hover {
+  border-color: var(--ink-3);
+  background: var(--paper-2);
+}
+
+.adapt-style.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.adapt-style:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.adapt-style-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adapt-style-cat {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.adapt-empty {
+  padding: 20px;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+/* ---- 分析 ---- */
+.adapt-summary {
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--ink-2);
+  margin-bottom: 18px;
+}
+
+.adapt-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.adapt-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 16px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.adapt-tile-k {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.adapt-tile-v {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.adapt-tile-s {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+.adapt-constraints {
+  margin-top: 22px;
+}
+
+.adapt-constraints h3,
+.adapt-h3 {
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.adapt-constraint {
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  border-left: 3px solid var(--line-strong);
+  background: var(--paper-2);
+}
+
+.adapt-constraint.is-high { border-left-color: var(--accent); }
+.adapt-constraint.is-mid { border-left-color: var(--ink-3); }
+
+.adapt-constraint b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  margin-bottom: 3px;
+}
+
+.adapt-constraint p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.adapt-constraint code {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  word-break: break-all;
+}
+
+/* ---- 精神与决策 ---- */
+.adapt-essence-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.adapt-essence-item {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.adapt-essence-item b {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.adapt-essence-item p {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+
+.adapt-realize {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  color: var(--ink-3) !important;
+}
+
+.adapt-headline {
+  margin-top: 18px;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+}
+
+.adapt-decisions {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.adapt-decision {
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.adapt-decision.is-apply { border-left: 3px solid var(--accent); }
+.adapt-decision.is-consider { border-left: 3px solid var(--ink-3); }
+.adapt-decision.is-restrain { border-left: 3px solid var(--line-strong); }
+
+.adapt-decision header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.adapt-verdict {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.adapt-decision.is-restrain .adapt-verdict,
+.adapt-decision.is-consider .adapt-verdict {
+  color: var(--ink-3);
+}
+
+.adapt-decision header b {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.adapt-cat,
+.adapt-risk {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.adapt-risk {
+  margin-left: auto;
+}
+
+.adapt-how,
+.adapt-why,
+.adapt-evidence {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+
+.adapt-why,
+.adapt-evidence {
+  margin-top: 6px;
+  color: var(--ink-3);
+}
+
+.adapt-why em,
+.adapt-evidence em {
+  font-style: normal;
+  color: var(--ink-2);
+}
+
+.adapt-preserve {
+  margin-top: 26px;
+}
+
+.adapt-preserve-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adapt-preserve-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  background: var(--paper-2);
+  border-radius: var(--radius);
+}
+
+.adapt-preserve-list b {
+  font-size: 13.5px;
+  font-weight: 500;
+  flex: 0 0 auto;
+}
+
+.adapt-preserve-list span {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+/* ---- 预览 ---- */
+.adapt-tabs {
+  margin-left: auto;
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.adapt-tab {
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--ink-2);
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.adapt-tab:last-child { border-right: 0; }
+
+.adapt-tab.is-active {
+  background: var(--paper-3);
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.adapt-tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.adapt-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-bottom: 16px;
+}
+
+.adapt-stage {
+  display: grid;
+  gap: 16px;
+}
+
+.adapt-stage--split {
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.adapt-frame {
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+}
+
+.adapt-frame figcaption {
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.adapt-frame iframe {
+  display: block;
+  width: 100%;
+  height: 520px;
+  border: 0;
+  background: #fff;
+}
+
+.adapt-note {
+  margin-top: 12px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+/* ---- 导出 ---- */
+.adapt-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.adapt-usage p {
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--ink-2);
+  margin-bottom: 8px;
+}
+
+.adapt-code {
+  margin: 0;
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.adapt-code--tall {
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.adapt-source {
+  margin-top: 18px;
+}
+
+.adapt-source summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding: 8px 0;
+}
+
+.adapt-source summary:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .adapt-samples {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .adapt-field textarea {
+    min-height: 200px;
+  }
+
+  .adapt-frame iframe {
+    height: 400px;
+  }
+
+  .adapt-risk {
+    margin-left: 0;
+  }
+}
+
+@media print {
+  #view-adapt .adapt-actions,
+  #view-adapt .adapt-tabs,
+  #view-adapt .adapt-options,
+  #view-adapt .adapt-export-actions,
+  #view-adapt .adapt-style-list,
+  #view-adapt .adapt-pick-row {
+    display: none !important;
+  }
+
+  .adapt-frame iframe {
+    height: auto;
+    min-height: 300px;
+  }
+}

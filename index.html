@@ -43,6 +43,7 @@
         <a href="#/timeline" data-nav="timeline">时间轴</a>
         <a href="#/graph" data-nav="graph">谱系</a>
         <a href="#/ui" data-nav="ui">界面</a>
+        <a href="#/adapt" data-nav="adapt">适配</a>
         <a href="#/saved" data-nav="saved">收藏</a>
         <a href="#/about" data-nav="about">关于</a>
       </nav>
@@ -382,6 +383,132 @@
       </div>
     </section>
 
+    <!-- ============ 风格适配：把一条风格用到你的网站上 ============ -->
+    <section class="view" id="view-adapt" data-view="adapt" hidden>
+      <div class="shell">
+        <div class="view-head" data-reveal>
+          <div class="titles">
+            <span class="eyebrow">Adapt</span>
+            <h1 class="view-title">风格适配</h1>
+            <p class="view-desc">把一条风格用到<strong>你自己的网站</strong>上。不是把风格的样式贴上去 —— 先读懂你的网站在做什么、现在长什么样、哪些不能动，再判断这个风格的每一手能不能安全落地、落到什么程度。产出一个可逆的 CSS 覆盖层：加一行 <code>&lt;link&gt;</code> 生效，删掉即恢复。</p>
+          </div>
+        </div>
+
+        <!-- 1. 输入 -->
+        <div class="adapt-step" id="adapt-input">
+          <div class="adapt-step-head">
+            <span class="adapt-num">1</span>
+            <h2>你的网站</h2>
+            <div class="adapt-samples">
+              <span class="adapt-hint">没有现成的？试试：</span>
+              <button type="button" class="btn btn-sm" data-sample="landing">落地页</button>
+              <button type="button" class="btn btn-sm" data-sample="docs">文档站</button>
+              <button type="button" class="btn btn-sm" data-sample="app">后台界面</button>
+            </div>
+          </div>
+
+          <div class="adapt-grid">
+            <label class="adapt-field">
+              <span class="adapt-label">HTML<em>页面结构</em></span>
+              <textarea id="adapt-html" spellcheck="false" placeholder="把页面的 HTML 贴进来。可以是完整的 &lt;html&gt;，也可以只是 &lt;body&gt; 里的片段。&#10;&#10;不需要联网，也不会上传 —— 全部在本机浏览器里解析。"></textarea>
+            </label>
+            <label class="adapt-field">
+              <span class="adapt-label">CSS<em>现有样式</em></span>
+              <textarea id="adapt-css" spellcheck="false" placeholder="把样式表内容贴进来。HTML 里的 &lt;style&gt; 会自动并入，这里可以留空。&#10;&#10;读它的目的是弄清你现在的配色角色、圆角、阴影与动效，好知道该换什么、该让开什么。"></textarea>
+            </label>
+          </div>
+
+          <div class="adapt-actions">
+            <label class="adapt-file">
+              <input type="file" id="adapt-file" accept=".html,.htm,.css,.txt" multiple hidden>
+              <span class="btn btn-sm">上传文件</span>
+            </label>
+            <button type="button" class="btn btn-sm" id="adapt-clear">清空</button>
+            <span class="adapt-status" id="adapt-status" role="status"></span>
+          </div>
+        </div>
+
+        <!-- 2. 选风格 -->
+        <div class="adapt-step" id="adapt-pick">
+          <div class="adapt-step-head">
+            <span class="adapt-num">2</span>
+            <h2>目标风格</h2>
+          </div>
+          <div class="adapt-pick-row">
+            <div class="search-box adapt-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5"></circle>
+                <path d="M16 16l4.5 4.5"></path>
+              </svg>
+              <input id="adapt-style-search" type="search" placeholder="搜索风格，例如：浮世绘、包豪斯、霓虹" autocomplete="off" aria-label="搜索目标风格">
+            </div>
+            <div class="adapt-current" id="adapt-current"></div>
+          </div>
+          <div class="adapt-style-list" id="adapt-style-list" role="listbox" aria-label="候选风格"></div>
+        </div>
+
+        <!-- 3. 分析与策略 -->
+        <div class="adapt-step" id="adapt-result" hidden>
+          <div class="adapt-step-head">
+            <span class="adapt-num">3</span>
+            <h2>我理解的你的网站</h2>
+          </div>
+          <div class="adapt-analysis" id="adapt-analysis"></div>
+
+          <div class="adapt-step-head adapt-step-head--sub">
+            <h2>这个风格如何与它匹配</h2>
+          </div>
+          <div class="adapt-essence" id="adapt-essence"></div>
+          <div class="adapt-decisions" id="adapt-decisions"></div>
+          <div class="adapt-preserve" id="adapt-preserve"></div>
+        </div>
+
+        <!-- 4. 预览 -->
+        <div class="adapt-step" id="adapt-preview" hidden>
+          <div class="adapt-step-head">
+            <span class="adapt-num">4</span>
+            <h2>预览</h2>
+            <div class="adapt-tabs" role="tablist">
+              <button type="button" class="adapt-tab is-active" data-view="after" role="tab" aria-selected="true">适配后</button>
+              <button type="button" class="adapt-tab" data-view="before" role="tab" aria-selected="false">原始</button>
+              <button type="button" class="adapt-tab" data-view="split" role="tab" aria-selected="false">并排</button>
+            </div>
+          </div>
+
+          <div class="adapt-options">
+            <label class="filter-switch"><input type="checkbox" id="opt-keep-font"><span>保留原字体</span></label>
+            <label class="filter-switch"><input type="checkbox" id="opt-keep-brand"><span>保留品牌强调色</span></label>
+            <label class="filter-switch"><input type="checkbox" id="opt-shadow" checked><span>启用阴影</span></label>
+            <label class="filter-switch"><input type="checkbox" id="opt-rhythm"><span>调整行高</span></label>
+          </div>
+
+          <div class="adapt-stage" id="adapt-stage"></div>
+          <p class="adapt-note" id="adapt-preview-note"></p>
+        </div>
+
+        <!-- 5. 导出 -->
+        <div class="adapt-step" id="adapt-export" hidden>
+          <div class="adapt-step-head">
+            <span class="adapt-num">5</span>
+            <h2>导出</h2>
+          </div>
+          <div class="adapt-export-actions">
+            <button type="button" class="btn btn-primary" id="adapt-download">下载 yige-adapt.css</button>
+            <button type="button" class="btn" id="adapt-copy">复制 CSS</button>
+            <button type="button" class="btn" id="adapt-copy-ai">复制给 AI 的指令</button>
+          </div>
+          <div class="adapt-usage">
+            <p>在 <code>&lt;/head&gt;</code> 之前加一行即可生效，删掉这一行就完全恢复：</p>
+            <pre class="adapt-code"><code>&lt;link rel="stylesheet" href="yige-adapt.css"&gt;</code></pre>
+          </div>
+          <details class="adapt-source">
+            <summary>查看生成的 CSS 全文</summary>
+            <pre class="adapt-code adapt-code--tall"><code id="adapt-css-out"></code></pre>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ 校订表 ============ -->
     <section class="view" id="view-review" data-view="review" hidden>
       <div class="shell">
@@ -597,6 +724,10 @@
   <script defer src="assets/js/views/graph.js"></script>
   <script defer src="assets/js/views/about.js"></script>
   <script defer src="assets/js/help.js"></script>
+  <script defer src="assets/js/adapt-analyze.js"></script>
+  <script defer src="assets/js/adapt-match.js"></script>
+  <script defer src="assets/js/adapt-generate.js"></script>
+  <script defer src="assets/js/views/adapt.js"></script>
   <script defer src="assets/js/share.js"></script>
   <script defer src="assets/js/app.js"></script>
   <script>

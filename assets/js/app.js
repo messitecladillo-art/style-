@@ -4,7 +4,7 @@
   var A = global.ART_ATLAS;
   var u = A.util;
 
-  var VIEWS = ["atlas", "timeline", "graph", "ui", "saved", "about", "review", "compare"];
+  var VIEWS = ["atlas", "timeline", "graph", "ui", "adapt", "saved", "about", "review", "compare"];
   var TITLES = {
     atlas: "图谱",
     timeline: "时间轴",
@@ -201,6 +201,7 @@
     if (A.views.ui) A.views.ui.init();
     if (A.views.graph) A.views.graph.init();
     if (A.views.about) A.views.about.init();
+    if (A.views.adapt) A.views.adapt.init();
 
     bindKeys();
 
