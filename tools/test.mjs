@@ -211,6 +211,35 @@ console.log("\n艺格 · 测试套件\n" + "─".repeat(56));
       if (miss.length) starved.push(k + " 缺 " + miss.join("/"));
     }
     check("变体维度分布无缺失取值", starved.length === 0, starved.join("\n          "));
+
+    /* ---------- 案例数据（独立于 217 条，但 styleRefs 必须指向真实存在的风格） ---------- */
+    const cases = sandbox.ART_ATLAS_CASES || [];
+    const problems = [];
+    const seenCase = new Set();
+    const validRegion = ["cn", "global"];
+    const validCat = ["developer", "design", "consumer", "content", "commerce", "fintech", "productivity", "system"];
+    for (const c of cases) {
+      if (!c || !c.id) { problems.push("缺 id"); continue; }
+      if (seenCase.has(c.id)) problems.push("重复 id：" + c.id);
+      seenCase.add(c.id);
+      if (!validRegion.includes(c.region)) problems.push(c.id + " 地区非法：" + c.region);
+      if (!validCat.includes(c.category)) problems.push(c.id + " 分类非法：" + c.category);
+      if (!Array.isArray(c.palette) || c.palette.length !== 5) problems.push(c.id + " 色板不是 5 色");
+      for (const h of c.palette || []) if (!/^#[0-9a-f]{6}$/.test(h)) problems.push(c.id + " 色值非法：" + h);
+      if (!Array.isArray(c.styleRefs) || !c.styleRefs.length) problems.push(c.id + " 缺 styleRefs");
+      for (const sid of c.styleRefs || []) if (!A.data.byId[sid]) problems.push(c.id + " 引用了不存在的风格：" + sid);
+      if (!c.tagline || !String(c.tagline).trim()) problems.push(c.id + " 缺 tagline");
+      const d = c.design || {};
+      for (const k of ["color", "type", "layout", "motion", "signature"]) {
+        if (!d[k] || !String(d[k]).trim()) problems.push(c.id + " 缺 design." + k);
+      }
+      if (!Array.isArray(c.lessons) || c.lessons.length !== 3) problems.push(c.id + " lessons 不是 3 条");
+    }
+    const cnN = cases.filter((c) => c.region === "cn").length;
+    const glN = cases.filter((c) => c.region === "global").length;
+    check("案例数据（" + cases.length + " 条：国内 " + cnN + " / 国外 " + glN + "）",
+      cases.length >= 12 && cnN >= 6 && glN >= 6 && problems.length === 0,
+      problems.length ? problems.slice(0, 8).join("；") : "");
   }
 }
 

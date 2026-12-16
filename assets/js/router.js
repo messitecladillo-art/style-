@@ -29,7 +29,7 @@
     var parts = splitHash();
     var seg = parts.path.split("/").filter(Boolean);
     var view = seg[0] || "atlas";
-    var valid = ["atlas", "timeline", "graph", "saved", "about", "review", "compare", "ui", "adapt"];
+    var valid = ["atlas", "timeline", "graph", "saved", "about", "review", "compare", "ui", "adapt", "cases"];
     if (valid.indexOf(view) === -1) view = "atlas";
 
     var filters = { category: [], era: [], region: [], medium: [], theme: [] };

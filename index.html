@@ -44,6 +44,7 @@
         <a href="#/graph" data-nav="graph">谱系</a>
         <a href="#/ui" data-nav="ui">界面</a>
         <a href="#/adapt" data-nav="adapt">适配</a>
+        <a href="#/cases" data-nav="cases">案例</a>
         <a href="#/saved" data-nav="saved">收藏</a>
         <a href="#/about" data-nav="about">关于</a>
       </nav>
@@ -510,6 +511,23 @@
     </section>
 
     <!-- ============ 校订表 ============ -->
+    <!-- ============ 案例：国内外网站前端设计 ============ -->
+    <section class="view" id="view-cases" data-view="cases" hidden>
+      <div class="shell">
+        <div class="view-head" data-reveal>
+          <div class="titles">
+            <span class="eyebrow">Cases</span>
+            <h1 class="view-title">案例</h1>
+            <p class="view-desc">国内外优秀网站的前端设计拆解。不是看截图，是看真实产品怎么把设计语言落到界面上：色彩怎么分工、字号怎么排、动效什么时候出现、哪个细节让人记住。每条都拆成五个维度，并接回图谱里的风格条目。</p>
+          </div>
+        </div>
+
+        <div class="cases-filters" id="cases-filters" role="group" aria-label="筛选案例"></div>
+        <div class="cases-grid" id="cases-grid"></div>
+        <p class="cases-footnote">色板为编辑对公开页面的取样（非官方规范），网站改版后观察可能过时；分析是编辑视角，不是公司官方说明。</p>
+      </div>
+    </section>
+
     <section class="view" id="view-review" data-view="review" hidden>
       <div class="shell">
         <div class="view-head" data-reveal>
@@ -643,6 +661,17 @@
     </form>
   </dialog>
 
+  <!-- ============ 案例详情 ============ -->
+  <dialog class="case-dialog" id="case-dialog" aria-labelledby="case-title">
+    <form method="dialog" class="dialog-head">
+      <h2 id="case-title"></h2>
+      <button class="dialog-close" aria-label="关闭" value="close">
+        <span aria-hidden="true">×</span>
+      </button>
+    </form>
+    <div class="dialog-body" id="case-body"></div>
+  </dialog>
+
   <!-- ============ 首次访问引导 ============ -->
   <dialog class="onboard-dialog" id="onboard-dialog" aria-labelledby="onboard-title">
     <div class="dialog-body">
@@ -697,6 +726,7 @@
   <script defer src="data/styles/11-schools.js"></script>
   <script defer src="data/manifest.js"></script>
   <script defer src="data/images.js"></script>
+  <script defer src="data/cases.js"></script>
 
   <!-- 应用 -->
   <script defer src="assets/js/core.js"></script>
@@ -728,6 +758,7 @@
   <script defer src="assets/js/adapt-match.js"></script>
   <script defer src="assets/js/adapt-generate.js"></script>
   <script defer src="assets/js/views/adapt.js"></script>
+  <script defer src="assets/js/views/cases.js"></script>
   <script defer src="assets/js/share.js"></script>
   <script defer src="assets/js/app.js"></script>
   <script>

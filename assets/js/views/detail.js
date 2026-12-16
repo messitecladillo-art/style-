@@ -176,6 +176,25 @@
           '<div class="source-list">' + sources + '</div>' +
         '</section>' +
 
+        (function () {
+          /* 这个风格在真实网站里的案例 —— 按需取 A.cases，避免脚本顺序依赖 */
+          if (!A.cases || !A.cases.casesForStyle) return "";
+          var list = A.cases.casesForStyle(style.id);
+          if (!list.length) return "";
+          return '<section class="drawer-section drawer-cases">' +
+            '<h3>真实案例</h3>' +
+            '<div class="drawer-case-list">' +
+            list.map(function (c) {
+              return '<a class="drawer-case" href="#/cases?case=' + encodeURIComponent(c.id) + '" data-case-link="' + u.esc(c.id) + '">' +
+                '<span class="drawer-case-sw">' + (c.palette || []).slice(0, 5).map(function (hex) {
+                  return '<i style="background:' + u.esc(hex) + '"></i>';
+                }).join("") + '</span>' +
+                '<span class="drawer-case-text"><b>' + u.esc(c.name) + '</b><em>' + u.esc(c.tagline) + '</em></span>' +
+              '</a>';
+            }).join("") +
+            '</div></section>';
+        })() +
+
         '<div class="drawer-license">' + u.esc(licenseText(style)) +
           (p.sourceUrl ? '<br><a href="' + u.esc(p.sourceUrl) + '" target="_blank" rel="noopener noreferrer">原始文件页</a>' : "") +
         '</div>' +
