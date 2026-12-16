@@ -462,6 +462,7 @@
   function renderExport() {
     var out = u.qs("#adapt-css-out");
     if (out && state.gen && state.gen.ok) out.textContent = state.gen.css;
+    updateBookmarklet();
   }
 
   function download() {
@@ -486,6 +487,67 @@
     }
   }
 
+  /* ---------- 书签工具：在任何网页上一键套用 ----------
+     书签就是一段 javascript: URL：点一下往当前页注入 <style>，再点一下移除。
+     为了让书签尽量短，先把生成 CSS 的注释与空白压掉（语义不变）。 */
+
+  function compactCSS(css) {
+    return String(css || "")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/\s+/g, " ")
+      .replace(/\s*([{};])\s*/g, "$1")
+      .replace(/;\s*}/g, "}")
+      .trim();
+  }
+
+  function bookmarkletCode(css, label) {
+    var compact = compactCSS(css);
+    var code = "(function(){" +
+      "var id='yige-adapt-style',h='yige-adapt-hint',o=document.getElementById(id);" +
+      "if(o){o.remove();var t=document.getElementById(h);if(t)t.remove();return;}" +
+      "var s=document.createElement('style');s.id=id;s.textContent=" + JSON.stringify(compact) + ";" +
+      "(document.head||document.documentElement).appendChild(s);" +
+      "var d=document.createElement('div');d.id=h;d.textContent=" +
+        JSON.stringify("已用「" + label + "」改造，再点书签恢复") + ";" +
+      "d.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2147483647;" +
+        "padding:8px 16px;border-radius:999px;background:#161616;color:#fff;font:12px/1.5 system-ui,sans-serif;" +
+        "box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none;opacity:.94';" +
+      "document.documentElement.appendChild(d);" +
+      "setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},2600);" +
+      "})();";
+    return "javascript:" + encodeURIComponent(code);
+  }
+
+  function updateBookmarklet() {
+    var a = u.qs("#adapt-bookmarklet");
+    var note = u.qs("#adapt-bookmark-note");
+    var st = u.qs("#adapt-bookmark-style");
+    if (!a || !state.gen || !state.gen.ok) return;
+    var name = currentStyle().name.zh;
+    var href = bookmarkletCode(state.gen.css, name);
+    a.setAttribute("href", href);
+    a.setAttribute("data-label", name);
+    if (st) st.textContent = name;
+    if (note) {
+      note.textContent = "拖不动？复制书签代码，新建一个书签，把地址粘贴进去即可。少数带严格 CSP 的页面会禁止 javascript: 书签，这是浏览器安全策略，正常现象。";
+    }
+  }
+
+  /* ---------- 一键体验：载入示例 + 套用风格 + 滚到结果 ---------- */
+
+  function runDemo(sid) {
+    if (sid && A.data.byId[sid]) state.styleId = sid;
+    else if (!state.styleId) state.styleId = "ukiyo-e";
+    renderCurrent();
+    renderStyleList(u.qs("#adapt-style-search") ? u.qs("#adapt-style-search").value : "");
+    loadSample("landing");
+    var res = u.qs("#adapt-result");
+    if (res && res.scrollIntoView) {
+      var reduce = global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      global.setTimeout(function () { res.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }, 120);
+    }
+  }
+
   /* ---------- 事件 ---------- */
 
   function init() {
@@ -495,6 +557,8 @@
     root.addEventListener("click", function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
+
+      if (t.closest("#adapt-demo")) { runDemo(); return; }
 
       var sample = t.closest("[data-sample]");
       if (sample) { loadSample(sample.getAttribute("data-sample")); return; }
@@ -530,6 +594,19 @@
       }
       if (t.closest("#adapt-download")) { download(); return; }
       if (t.closest("#adapt-copy")) { if (state.gen && state.gen.ok) copyText(state.gen.css, "CSS "); return; }
+      if (t.closest("#adapt-copy-link")) { copyText('<link rel="stylesheet" href="yige-adapt.css">', "<link> 代码"); return; }
+      if (t.closest("#adapt-copy-bookmarklet")) {
+        var bmA = u.qs("#adapt-bookmarklet");
+        if (bmA && bmA.getAttribute("href") && bmA.getAttribute("href") !== "#") copyText(bmA.getAttribute("href"), "书签代码");
+        else u.toast("先生成适配结果，再复制书签代码");
+        return;
+      }
+      if (t.closest("#adapt-bookmarklet")) {
+        /* 这个链接是给拖拽用的；在当前页直接点会对自己注入样式，拦掉并提示 */
+        e.preventDefault();
+        u.toast("拖到浏览器书签栏；或点「复制书签代码」新建书签");
+        return;
+      }
       if (t.closest("#adapt-copy-ai")) { copyText(aiPrompt(), "给 AI 的指令"); return; }
     });
 
@@ -561,14 +638,26 @@
     });
 
     /* URL 里的 s 参数 */
+    readHash();
+  }
+
+  function readHash() {
     var q = new URLSearchParams((global.location.hash || "").split("?")[1] || "");
     var sid = q.get("s");
     if (sid && A.data.byId[sid]) state.styleId = sid;
+    return q;
   }
 
   function render() {
+    var q = readHash();
     renderCurrent();
     renderStyleList(u.qs("#adapt-style-search") ? u.qs("#adapt-style-search").value : "");
+    /* #/adapt?demo=landing&s=ukiyo-e：分享出去就是「一键体验」的深链接 */
+    var demo = q.get("demo");
+    if (demo) {
+      loadSample(SAMPLES[demo] ? demo : "landing");
+      return;
+    }
     if (hasInput()) analyze();
   }
 

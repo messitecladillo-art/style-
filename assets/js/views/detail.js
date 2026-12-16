@@ -167,6 +167,7 @@
             '<button class="btn btn-sm ' + (saved ? "btn-accent" : "") + '" type="button" id="drawer-save" aria-pressed="' + saved + '">' + (saved ? "已收藏" : "收藏") + '</button>' +
             '<button class="btn btn-sm" type="button" id="drawer-compare">' + (inCompare ? "移出对比" : "加入对比") + '</button>' +
             '<button class="btn btn-sm" type="button" data-share="条目链接" title="复制这条风格的链接">复制链接</button>' +
+            '<a class="btn btn-sm" href="#/adapt?s=' + encodeURIComponent(style.id) + '" data-adapt-link="' + u.esc(style.id) + '" title="到风格适配：用这条风格改造我的网站">一键改造我的网站</a>' +
             '<a class="btn btn-sm" href="' + u.esc((style.sources[0] || {}).url || "#") + '" target="_blank" rel="noopener noreferrer">查看来源</a>' +
           '</div>' +
         '</section>' +

@@ -1,6 +1,6 @@
 {
   "name": "art-atlas-of-styles",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "艺格 · 世界艺术风格图谱：217 条世界艺术与设计风格的资料库与前端选型工作台。纯静态、零构建、零依赖。",
   "type": "module",

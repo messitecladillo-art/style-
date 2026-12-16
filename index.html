@@ -392,6 +392,10 @@
             <span class="eyebrow">Adapt</span>
             <h1 class="view-title">风格适配</h1>
             <p class="view-desc">把一条风格用到<strong>你自己的网站</strong>上。不是把风格的样式贴上去 —— 先读懂你的网站在做什么、现在长什么样、哪些不能动，再判断这个风格的每一手能不能安全落地、落到什么程度。产出一个可逆的 CSS 覆盖层：加一行 <code>&lt;link&gt;</code> 生效，删掉即恢复。</p>
+            <div class="adapt-hero-actions">
+              <button type="button" class="btn btn-accent" id="adapt-demo">一键体验</button>
+              <span class="adapt-hero-hint">不用贴代码：载入示例落地页，立刻用「浮世绘」改造，并给出分析与可下载的覆盖层。</span>
+            </div>
           </div>
         </div>
 
@@ -496,12 +500,24 @@
           <div class="adapt-export-actions">
             <button type="button" class="btn btn-primary" id="adapt-download">下载 yige-adapt.css</button>
             <button type="button" class="btn" id="adapt-copy">复制 CSS</button>
+            <button type="button" class="btn" id="adapt-copy-link">复制 &lt;link&gt; 片段</button>
             <button type="button" class="btn" id="adapt-copy-ai">复制给 AI 的指令</button>
           </div>
           <div class="adapt-usage">
             <p>在 <code>&lt;/head&gt;</code> 之前加一行即可生效，删掉这一行就完全恢复：</p>
             <pre class="adapt-code"><code>&lt;link rel="stylesheet" href="yige-adapt.css"&gt;</code></pre>
           </div>
+
+          <div class="adapt-bookmark">
+            <h3 class="adapt-h3">一键改造任意网页 · 书签工具</h3>
+            <p class="adapt-bookmark-desc">把下面这个按钮<strong>拖到浏览器书签栏</strong>。之后在任何网页上点一下，就用「<span id="adapt-bookmark-style">浮世绘</span>」实时改造它；再点一下恢复原样。不改服务器、不装插件、不收集任何数据。</p>
+            <div class="adapt-bookmark-row">
+              <a class="adapt-bookmarklet" id="adapt-bookmarklet" href="#" draggable="true" title="拖我到书签栏">一键改造</a>
+              <button type="button" class="btn btn-sm" id="adapt-copy-bookmarklet">复制书签代码</button>
+            </div>
+            <p class="adapt-bookmark-note" id="adapt-bookmark-note"></p>
+          </div>
+
           <details class="adapt-source">
             <summary>查看生成的 CSS 全文</summary>
             <pre class="adapt-code adapt-code--tall"><code id="adapt-css-out"></code></pre>
