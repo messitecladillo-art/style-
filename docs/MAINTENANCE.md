@@ -162,11 +162,13 @@ node tools/contact-sheet.mjs      # 生成 .preview/contact-sheet.html
 
 `data-v-*` 是哈希派生的十个变体；`data-dna-*` 是从条目自身 `traits` / `description` / `keywords` / 年代提炼的五个语义签名（`head` / `mark` / `stroke` / `fill` / `temper`），由 `assets/js/uidna.js` 的 `extract(style)` 产出，`uipreview.js` 把它写进预览根节点，样式在 `views.css` 末尾的 `data-dna-*` 层。
 
-- **关键词必须带否定过滤**：`countMatches()` 会跳过前 6 字或后 6 字含否定词的命中（「装饰被取消」不算 `ornate`）；不要把裸字（如「满」「粗」「墨」「印」）写进正则 —— 已用 `印(?!象)`、`墨(?!西)` 和具体词组避免「印象派 / 墨西哥 / 满足」误判。
-- 别名不参与签名文本（`textOf` 不含 `aliases`）：曾因「佛兰德斯原始派」的「原始」把早期尼德兰读成 `raw`。别名是历史称谓，不代表视觉气质。
-- 关键词为零时按年代 / 类别回退（`fallback`），不硬猜；`temper` 的回退只在 `calm` / `brisk` 之间取，`ornate` / `raw` 必须有关键词支撑。
+- **关键词按维度专属**：`pick()` 按「命中次数 + 词长」加权（「同心圆」比「几何」更具体），但词表本身不能跨维度抢词 —— 「几何」只留在 `mark` 与 `head`，不再进 `stroke` 的 `crisp`；「金属」不算金箔、「灯」不算火、「机器」不算等宽；裸字（「梅」「竹」「满」「粗」）一律收成词组（`印(?!象)`、`墨(?!西)` 已是先例）。
+- **语境过滤**：`countMatches()` 会跳过前 6 字或后 9 字含否定 / 参照词（`NEG_BEFORE` / `NEG_AFTER`）的命中 —— 「装饰被取消」「压低装饰」「在极简主义之后」「对瑞士网格…的反动」都不计入。别名不参与签名文本（`textOf` 不含 `aliases`），否则「佛兰德斯原始派」的「原始」会把早期尼德兰读成 `raw`。
+- **类别先验兜底**：关键词为零时用 `CAT_POOL[category][dim]` 的保守池取哈希索引，不再按年代乱撞；`temper` 的 `ornate` / `raw` 必须有关键词支撑。改池子后 `npm test` 会校验每个值都在该维度的合法取值里。
+- **签名消解（`reseat`）**：`buildIndex()` 按 `data.all` 顺序为 217 条分配签名，同键时只在「文字里实际命中的次级候选（代价 1）→ 类别池（代价 2）」里枚举最小代价组合，**绝不**为了凑唯一性换成无依据的值；实在可换的候选都用尽就允许共用（当前 2 组）。`d.source[k] === "tiebreak"` 表示被消解改动过、`evidence` 为空；`d.source[k] === "keyword"` 必须带 `evidence`；`D.raw(style)` 是未消解的只读抽取结果，供诊断用（`.preview/diag-dna-dups.mjs`、`diag-tiebreak.mjs`、`diag-all.mjs`）。
+- **缓存与顺序**：`extract()` 第一次调用时用 `A.data.all` 一次性建索引（217 条），之后按 id 取缓存，结果与调用顺序无关；单独传入某个 style（无 `A.data.all`）会退回单条 `compute()`。
 - `head` 只作用标题族（`h1` / 卡片 `h3` / 面板 `h4` / 表单 `h2` / 画廊 `h4`），正文不换；`mark` 出现在 kicker、卡片标题、品牌名、图注；`stroke` 控制 kicker 下划线与 `h1::after` 尾线；`fill` 是根节点背景的极淡纹理；`temper` 只动 kicker 字距。
-- 新增或调整维度后跑 `npm test`：校验 217 条五维齐全、关键词来源带依据、每维覆盖率 ≥45%、单一取值 ≤60%。改签名后在 `#/ui?s=<id>` 抽查同族 4 条（如 classical）确认相互有差异。
+- 新增或调整维度后跑 `npm test`：校验 217 条五维齐全、取值合法、关键词来源带依据、tiebreak 不携带依据、签名卡与取值一致、每维覆盖率 ≥45%、单一取值 ≤60%、类别池合法、重复 ≤2 组。改签名后在 `#/ui?s=<id>` 抽查同族 4 条（如 classical）确认相互有差异。
 
 ## 5. 界面工作台的维护
 

@@ -218,21 +218,34 @@ console.log("\n艺格 · 测试套件\n" + "─".repeat(56));
     } else {
       const D = A.uiDna;
       const dimKeys = D.DIMS.map((d) => d.key);
+      const dimValues = {};
+      D.DIMS.forEach((d) => { dimValues[d.key] = Object.keys(d.values); });
       const dnaDist = {}, dnaSrc = {};
       const dnaProblems = [];
-      dimKeys.forEach((k) => { dnaDist[k] = {}; dnaSrc[k] = { keyword: 0, fallback: 0 }; });
-      const dnaKeys = new Set();
+      dimKeys.forEach((k) => { dnaDist[k] = {}; dnaSrc[k] = { keyword: 0, fallback: 0, tiebreak: 0 }; });
+      const dnaKeyOwners = {};
       for (const s of list) {
         const d = D.extract(s);
         if (!d || !d.key) { dnaProblems.push(s.id + " 无 DNA"); continue; }
-        dnaKeys.add(d.key);
+        (dnaKeyOwners[d.key] = dnaKeyOwners[d.key] || []).push(s.id);
         for (const k of dimKeys) {
           if (!d[k]) dnaProblems.push(s.id + " 缺 " + k);
+          if (dimValues[k] && !dimValues[k].includes(d[k])) dnaProblems.push(s.id + " " + k + " 取值非法");
           if (d.source && d.source[k] === "keyword" && !d.evidence[k]) dnaProblems.push(s.id + " " + k + " 有结论无依据");
+          if (d.source && d.source[k] === "tiebreak" && d.evidence[k]) dnaProblems.push(s.id + " " + k + " 消解值不应带依据");
           dnaDist[k][d[k]] = (dnaDist[k][d[k]] || 0) + 1;
           if (d.source && d.source[k]) dnaSrc[k][d.source[k]]++;
         }
         if (!d.chips || d.chips.length !== dimKeys.length) dnaProblems.push(s.id + " 签名卡数量不对");
+        if (d.chips && d.chips.some((c) => c.value !== d[c.key])) dnaProblems.push(s.id + " 签名卡与取值不一致");
+      }
+      /* 类别先验池只能引用本维度真实存在的取值，否则兜底会产出空值 */
+      const poolProblems = [];
+      for (const cat of Object.keys(D.CAT_POOL || {})) {
+        for (const k of dimKeys) {
+          const vals = D.CAT_POOL[cat][k] || [];
+          for (const v of vals) if (!dimValues[k].includes(v)) poolProblems.push(cat + "." + k + "=" + v);
+        }
       }
       const lowCoverage = [], tooDominant = [];
       for (const k of dimKeys) {
@@ -243,12 +256,18 @@ console.log("\n艺格 · 测试套件\n" + "─".repeat(56));
         const maxShare = Math.max(...vals) / total;
         if (maxShare > 0.6) tooDominant.push(k + " 单一取值占 " + Math.round(maxShare * 100) + "%");
       }
+      const shared = Object.entries(dnaKeyOwners).filter(([, ids]) => ids.length > 1);
       check("风格签名完整一致（" + list.length + " 条 × " + dimKeys.length + " 维）",
         dnaProblems.length === 0, dnaProblems.slice(0, 6).join("；"));
+      check("类别先验池取值均合法", poolProblems.length === 0, poolProblems.slice(0, 5).join("、"));
       check("风格签名关键词覆盖（不靠回退）", lowCoverage.length === 0,
         lowCoverage.join("、") || dimKeys.map((k) => k + " " + Math.round(dnaSrc[k].keyword / (list.length || 1) * 100) + "%").join(" · "));
       check("风格签名分布不过度集中", tooDominant.length === 0,
-        tooDominant.join("、") || "DNA 键 " + dnaKeys.size + " / " + list.length);
+        tooDominant.join("、") || "DNA 键 " + Object.keys(dnaKeyOwners).length + " / " + list.length);
+      /* 不要求 217 条强行不重 —— 消解只在「有词依据的次选或类别池」里换值，绝不为了凑唯一性
+         把某个维度换成没依据的值；确实相近的条目允许共用，最多 2 组。 */
+      check("风格签名重复不超过 2 组", shared.length <= 2,
+        shared.map(([k, ids]) => k + " ← " + ids.join("/")).join("；") || "无重复（" + Object.keys(dnaKeyOwners).length + " 种）");
     }
 
     /* ---------- 案例数据（独立于 217 条，但 styleRefs 必须指向真实存在的风格） ---------- */
