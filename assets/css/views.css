@@ -5750,3 +5750,217 @@ body:has(#view-ui:not([hidden])).has-tray { padding-bottom: 0; }
     width: 100%;
   }
 }
+
+/* ============================================================
+   风格签名（data-dna-*）—— 每条风格从自身特征里长出来的个性处理
+   data-v-* 是 0.8.0 的哈希变体（保证不重样），这一层是 uidna.js 读
+   traits / description / keywords 之后给出的「这条风格自己的意思」。
+   只动排版、母题符号、线条、表面细纹与节奏，不改布局几何。
+   ============================================================ */
+
+/* ---- 1. 标题气质：只作用标题族，正文保持原字体 ---- */
+.uip-root[data-dna-head="serif"] { --u-font-head: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif; }
+.uip-root[data-dna-head="sans"] { --u-font-head: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif; }
+.uip-root[data-dna-head="mono"] { --u-font-head: "SF Mono", Menlo, Consolas, "Courier New", monospace; }
+.uip-root[data-dna-head="hand"] { --u-font-head: "Kaiti SC", "STKaiti", "KaiTi", "FangSong", "Songti SC", serif; }
+.uip-root[data-dna-head="display"] { --u-font-head: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif; }
+
+.uip-root .uip-h1,
+.uip-root .uip-card h3,
+.uip-root .uip-panel h4,
+.uip-root .uip-form-card h2,
+.uip-root .uip-g-head h4 {
+  font-family: var(--u-font-head);
+}
+
+.uip-root[data-dna-head="display"] .uip-h1 { font-weight: 800; letter-spacing: -.02em; }
+.uip-root[data-dna-head="display"] .uip-card h3,
+.uip-root[data-dna-head="display"] .uip-panel h4 { font-weight: 700; }
+.uip-root[data-dna-head="serif"] .uip-h1 { letter-spacing: .005em; }
+.uip-root[data-dna-head="hand"] .uip-h1 { font-weight: 500; letter-spacing: .02em; }
+.uip-root[data-dna-head="mono"] .uip-h1 { letter-spacing: -.03em; }
+
+/* ---- 2. 母题符号：这条风格的记号出现在 kicker / 卡片标题 / 品牌名 / 图注 ---- */
+.uip-root { --dna-mark: "◆"; }
+.uip-root[data-dna-mark="seal"] { --dna-mark: "▣"; }
+.uip-root[data-dna-mark="wave"] { --dna-mark: "≈"; }
+.uip-root[data-dna-mark="flora"] { --dna-mark: "✿"; }
+.uip-root[data-dna-mark="star"] { --dna-mark: "✦"; }
+.uip-root[data-dna-mark="geo"] { --dna-mark: "▲"; }
+.uip-root[data-dna-mark="line"] { --dna-mark: "╱"; }
+.uip-root[data-dna-mark="dot"] { --dna-mark: "●"; }
+.uip-root[data-dna-mark="arch"] { --dna-mark: "◠"; }
+.uip-root[data-dna-mark="crest"] { --dna-mark: "❖"; }
+.uip-root[data-dna-mark="mask"] { --dna-mark: "◉"; }
+.uip-root[data-dna-mark="knot"] { --dna-mark: "∞"; }
+.uip-root[data-dna-mark="blade"] { --dna-mark: "◥"; }
+.uip-root[data-dna-mark="flame"] { --dna-mark: "✸"; }
+
+.uip-root .uip-kicker::before,
+.uip-root .uip-art-caption::before {
+  content: var(--dna-mark);
+  display: inline-block;
+  margin-right: .5em;
+  color: var(--u-accent);
+  font-size: .9em;
+  line-height: 1;
+  transform: translateY(.02em);
+}
+
+.uip-root .uip-brandname::after {
+  content: " " var(--dna-mark);
+  color: var(--u-accent);
+  font-size: .8em;
+  margin-left: .1em;
+}
+
+.uip-root .uip-card h3::before {
+  content: var(--dna-mark);
+  color: var(--u-accent);
+  font-size: .72em;
+  margin-right: .45em;
+  vertical-align: .08em;
+}
+
+/* ---- 3. 线条气质：kicker 下划线 + h1 尾线，形状与粗细随风格 ---- */
+.uip-root {
+  --dna-krule: 1px solid var(--u-accent);
+  --dna-hrule-bg: var(--u-accent);
+  --dna-hrule-w: 2.4em;
+  --dna-hrule-h: 2px;
+  --dna-hrule-radius: 0;
+}
+.uip-root[data-dna-stroke="fine"] { --dna-krule: 1px solid var(--u-accent); --dna-hrule-h: 1px; --dna-hrule-w: 2em; }
+.uip-root[data-dna-stroke="crisp"] { --dna-krule: 2px solid var(--u-ink); --dna-hrule-h: 2px; --dna-hrule-w: 1.5em; --dna-hrule-bg: var(--u-ink); }
+.uip-root[data-dna-stroke="bold"] { --dna-krule: 4px solid var(--u-accent); --dna-hrule-h: 5px; --dna-hrule-w: 3.2em; }
+.uip-root[data-dna-stroke="soft"] { --dna-krule: 2px solid var(--u-accent); --dna-hrule-h: 3px; --dna-hrule-w: 3em; --dna-hrule-radius: 999px; }
+.uip-root[data-dna-stroke="dotted"] {
+  --dna-krule: 2px dotted var(--u-accent);
+  --dna-hrule-bg: repeating-linear-gradient(90deg, var(--u-accent) 0 4px, transparent 4px 9px);
+  --dna-hrule-h: 2px;
+  --dna-hrule-w: 2.8em;
+}
+.uip-root[data-dna-stroke="broken"] {
+  --dna-krule: 2px dashed var(--u-accent);
+  --dna-hrule-bg: repeating-linear-gradient(90deg, var(--u-accent) 0 10px, transparent 10px 16px);
+  --dna-hrule-h: 2px;
+  --dna-hrule-w: 3em;
+}
+.uip-root[data-dna-stroke="brush"] {
+  --dna-krule: 3px solid var(--u-accent);
+  --dna-hrule-h: 4px;
+  --dna-hrule-w: 3.4em;
+  --dna-hrule-radius: 60% 40% 55% 45% / 55% 60% 40% 45%;
+}
+
+.uip-root .uip-kicker {
+  padding-bottom: 4px;
+  border-bottom: var(--dna-krule);
+}
+
+.uip-root .uip-h1::after {
+  content: "";
+  display: block;
+  width: var(--dna-hrule-w);
+  height: var(--dna-hrule-h);
+  margin-top: 14px;
+  background: var(--dna-hrule-bg);
+  border-radius: var(--dna-hrule-radius);
+}
+
+/* ---- 4. 表面质感：根节点背景的极淡纹理层，不改 content 结构 ---- */
+.uip-root[data-dna-fill="flat"] { background-image: none; }
+.uip-root[data-dna-fill="ink"] {
+  background-image:
+    radial-gradient(ellipse at 12% 8%, color-mix(in srgb, var(--u-ink) 10%, transparent), transparent 52%),
+    radial-gradient(ellipse at 88% 92%, color-mix(in srgb, var(--u-ink) 7%, transparent), transparent 48%);
+}
+.uip-root[data-dna-fill="foil"] {
+  background-image: repeating-linear-gradient(115deg, transparent 0 22px, color-mix(in srgb, var(--u-accent) 12%, transparent) 22px 24px, transparent 24px 48px);
+}
+.uip-root[data-dna-fill="weave"] {
+  background-image:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--u-ink) 5%, transparent) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--u-ink) 5%, transparent) 0 1px, transparent 1px 8px);
+}
+.uip-root[data-dna-fill="grain"] {
+  background-image: radial-gradient(color-mix(in srgb, var(--u-ink) 8%, transparent) 1px, transparent 1.3px);
+  background-size: 7px 7px;
+}
+.uip-root[data-dna-fill="glow"] {
+  background-image: radial-gradient(ellipse at 82% 0%, color-mix(in srgb, var(--u-accent) 22%, transparent), transparent 58%);
+}
+.uip-root[data-dna-fill="print"] {
+  background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--u-ink) 6%, transparent) 0 1px, transparent 1px 6px);
+}
+.uip-root[data-dna-fill="collage"] {
+  background-image:
+    radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--u-accent) 10%, transparent) 0 18%, transparent 19%),
+    radial-gradient(circle at 82% 72%, color-mix(in srgb, var(--u-ink) 6%, transparent) 0 22%, transparent 23%);
+}
+.uip-root[data-dna-fill="glass"] {
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, .16), transparent 46%);
+}
+
+/* ---- 5. 动势：kicker 的字距节奏随风格（沉静紧收、迅动拉开、粗放压扁） ---- */
+.uip-root[data-dna-temper="calm"] { --dna-ls: .16em; }
+.uip-root[data-dna-temper="brisk"] { --dna-ls: .22em; }
+.uip-root[data-dna-temper="ornate"] { --dna-ls: .19em; }
+.uip-root[data-dna-temper="raw"] { --dna-ls: .07em; }
+
+.uip-root .uip-kicker { letter-spacing: var(--dna-ls, .16em); }
+
+/* ---- 工作台里的「风格签名」说明 ---- */
+.uigrammar-dna {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+.uigrammar-dna > b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.uigrammar-dna > p {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.uigrammar-dna-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.uigrammar-dna-chips span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.uigrammar-dna-chips span i {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.uigrammar-dna-chips span em {
+  font-style: normal;
+  color: var(--ink-3);
+  font-size: 10px;
+  margin-left: 2px;
+}

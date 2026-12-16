@@ -446,8 +446,10 @@
     '</div>';
   }
 
-  function rootAttrs(t, band, g, plain, view, L, motionOn) {
+  function rootAttrs(t, band, g, plain, view, L, motionOn, style) {
     var V = L.variant || {};
+    /* 风格签名：由 uidna.js 从这条风格自己的 traits / 关键词提炼，见 views.css 的 data-dna-* 层 */
+    var dna = (!plain && style && A.uiDna) ? A.uiDna.attrs(style) : "";
     return ' data-theme="' + (t.dark ? "dark" : "light") + '" data-w="' + band +
       '" data-pattern="' + (t.pattern || "none") + '"' +
       (plain ? ' data-grammar="none"' :
@@ -462,7 +464,7 @@
         ' data-v-skel="' + V.skel + '" data-v-btn="' + V.btn + '" data-v-card="' + V.card +
         '" data-v-title="' + V.title + '" data-v-density="' + V.density +
         '" data-v-media="' + V.media + '" data-v-decor="' + V.decor +
-        '" data-v-bars="' + V.bars + '" data-v-nav="' + V.nav + '" data-v-stat="' + V.stat + '"');
+        '" data-v-bars="' + V.bars + '" data-v-nav="' + V.nav + '" data-v-stat="' + V.stat + '"' + dna);
   }
 
   function motifBackdrop(g, plain) {
@@ -477,7 +479,7 @@
     var motionOn = opts.motion !== false && !plain;
     var w = opts.width || 1180;
     var band = opts.band || (w <= 480 ? "phone" : w <= 900 ? "tablet" : "desktop");
-    return '<div class="uip-root"' + rootAttrs(t, band, g, plain, "gallery", L, motionOn) +
+    return '<div class="uip-root"' + rootAttrs(t, band, g, plain, "gallery", L, motionOn, style) +
       ' style="width:100%;' + rootStyle(t, opts, L, motionOn) + '">' +
       motifBackdrop(g, plain) + galleryBody(style, t, g, plain, L, "gallery") + '</div>';
   }
@@ -493,7 +495,7 @@
     var view = LAYOUTS[opts.layout] ? opts.layout : "landing";
     var w = (opts.width || 1180);
     var band = w <= 480 ? "phone" : w <= 900 ? "tablet" : "desktop";
-    return '<div class="uip-root"' + rootAttrs(t, band, g, plain, view, L, motionOn) +
+    return '<div class="uip-root"' + rootAttrs(t, band, g, plain, view, L, motionOn, style) +
       ' style="' + rootStyle(t, opts, L, motionOn) + '">' +
       motifBackdrop(g, plain) + LAYOUTS[view](style, t, g, plain, L, view) + '</div>';
   }

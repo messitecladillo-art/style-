@@ -215,6 +215,18 @@
     var ruleList = d.rules.map(function (r) {
       return '<div class="uigrammar-rule"><b>' + u.esc(r.name) + '</b><span>' + u.esc(r.text) + '</span></div>';
     }).join("");
+    /* 风格签名：这条风格从自身 traits / 关键词里提炼的个性处理 */
+    var dna = A.uiDna ? A.uiDna.extract(s) : null;
+    var dnaBlock = "";
+    if (dna) {
+      var dnaChips = dna.chips.map(function (c) {
+        return '<span><i>' + u.esc(c.label) + '</i>' + u.esc(c.text) +
+          (c.evidence ? '<em>「' + u.esc(c.evidence) + '」</em>' : '') + '</span>';
+      }).join("");
+      dnaBlock = '<div class="uigrammar-dna"><b>风格签名 · 这条风格自己的处理</b>' +
+        '<p>从这条风格的描述与可观察特征里提炼，而不是套用族的通用皮肤：标题字族、母题符号、线条气质、表面质感与节奏都按它自己的意思来。</p>' +
+        '<div class="uigrammar-dna-chips">' + dnaChips + '</div></div>';
+    }
     els.grammar.innerHTML =
       '<div class="uigrammar-head"><b>视觉语法 · ' + u.esc(g.label) + '</b>' +
         '<span>' + u.esc(g.basis) + ' · 由数据推断，可用条目的 grammar 字段覆盖</span></div>' +
@@ -228,7 +240,7 @@
         '<div class="uigrammar-rulelist">' + ruleList + '</div>' +
         '<div class="uigrammar-motion"><b>' + u.esc(d.motion.label) +
           (st.motion === false ? ' · 已关闭' : '') + '</b><span>' + u.esc(d.motion.note) + '</span></div>' +
-      '</div>';
+      '</div>' + dnaBlock;
   }
 
   /* ---------- 标签二：规格与导出 ---------- */

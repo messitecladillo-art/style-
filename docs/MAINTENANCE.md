@@ -158,6 +158,16 @@ node tools/contact-sheet.mjs      # 生成 .preview/contact-sheet.html
 - `describe()` 会把 `variant` 一起返回，AI 交接的规则包据此写出「条目级变体」一节；改维度名要同步 `aihandoff.js` 的 `VARIANT_LABEL` / `VARIANT_DESC`。
 - 主视觉框形只作用于 `.uip-hero-art .uip-art-block`，不要写成 `.uip-art-block` —— 卡片缩略图与侧栏小图会被一起改掉；`round` 用固定宽高而非 `aspect-ratio`，因为主视觉内容是绝对定位的，`height:auto` 会塌陷。
 
+### 风格签名（`uidna.js` → `data-dna-*`）
+
+`data-v-*` 是哈希派生的十个变体；`data-dna-*` 是从条目自身 `traits` / `description` / `keywords` / 年代提炼的五个语义签名（`head` / `mark` / `stroke` / `fill` / `temper`），由 `assets/js/uidna.js` 的 `extract(style)` 产出，`uipreview.js` 把它写进预览根节点，样式在 `views.css` 末尾的 `data-dna-*` 层。
+
+- **关键词必须带否定过滤**：`countMatches()` 会跳过前 6 字或后 6 字含否定词的命中（「装饰被取消」不算 `ornate`）；不要把裸字（如「满」「粗」「墨」「印」）写进正则 —— 已用 `印(?!象)`、`墨(?!西)` 和具体词组避免「印象派 / 墨西哥 / 满足」误判。
+- 别名不参与签名文本（`textOf` 不含 `aliases`）：曾因「佛兰德斯原始派」的「原始」把早期尼德兰读成 `raw`。别名是历史称谓，不代表视觉气质。
+- 关键词为零时按年代 / 类别回退（`fallback`），不硬猜；`temper` 的回退只在 `calm` / `brisk` 之间取，`ornate` / `raw` 必须有关键词支撑。
+- `head` 只作用标题族（`h1` / 卡片 `h3` / 面板 `h4` / 表单 `h2` / 画廊 `h4`），正文不换；`mark` 出现在 kicker、卡片标题、品牌名、图注；`stroke` 控制 kicker 下划线与 `h1::after` 尾线；`fill` 是根节点背景的极淡纹理；`temper` 只动 kicker 字距。
+- 新增或调整维度后跑 `npm test`：校验 217 条五维齐全、关键词来源带依据、每维覆盖率 ≥45%、单一取值 ≤60%。改签名后在 `#/ui?s=<id>` 抽查同族 4 条（如 classical）确认相互有差异。
+
 ## 5. 界面工作台的维护
 
 工作台不是手工设计的截图，而是**由数据推导**出来的：改色板或年代，五个标签会一起变化。AI 交接层的评分与规则包同样从同一份数据重算，不存冗余配置。

@@ -152,10 +152,10 @@ console.log("\n艺格 · 测试套件\n" + "─".repeat(56));
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
 
-  /* 只加载到 uilang.js 为止 —— 视图脚本会做 DOM 操作，这里不需要 */
+  /* 只加载到 uidna.js 为止 —— 视图脚本会做 DOM 操作，这里不需要 */
   const html = readFileSync(join(ROOT, "index.html"), "utf8");
   const all = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]);
-  const stopAt = all.indexOf("assets/js/uilang.js");
+  const stopAt = all.indexOf("assets/js/uidna.js");
   const scripts = stopAt === -1 ? all : all.slice(0, stopAt + 1);
 
   let loadErr = null;
@@ -211,6 +211,45 @@ console.log("\n艺格 · 测试套件\n" + "─".repeat(56));
       if (miss.length) starved.push(k + " 缺 " + miss.join("/"));
     }
     check("变体维度分布无缺失取值", starved.length === 0, starved.join("\n          "));
+
+    /* ---------- 风格签名（data-dna-*）：每条风格从自身特征提炼的个性处理 ---------- */
+    if (!A.uiDna) {
+      check("风格签名（217 条）", false, "未加载 uidna.js");
+    } else {
+      const D = A.uiDna;
+      const dimKeys = D.DIMS.map((d) => d.key);
+      const dnaDist = {}, dnaSrc = {};
+      const dnaProblems = [];
+      dimKeys.forEach((k) => { dnaDist[k] = {}; dnaSrc[k] = { keyword: 0, fallback: 0 }; });
+      const dnaKeys = new Set();
+      for (const s of list) {
+        const d = D.extract(s);
+        if (!d || !d.key) { dnaProblems.push(s.id + " 无 DNA"); continue; }
+        dnaKeys.add(d.key);
+        for (const k of dimKeys) {
+          if (!d[k]) dnaProblems.push(s.id + " 缺 " + k);
+          if (d.source && d.source[k] === "keyword" && !d.evidence[k]) dnaProblems.push(s.id + " " + k + " 有结论无依据");
+          dnaDist[k][d[k]] = (dnaDist[k][d[k]] || 0) + 1;
+          if (d.source && d.source[k]) dnaSrc[k][d.source[k]]++;
+        }
+        if (!d.chips || d.chips.length !== dimKeys.length) dnaProblems.push(s.id + " 签名卡数量不对");
+      }
+      const lowCoverage = [], tooDominant = [];
+      for (const k of dimKeys) {
+        const total = list.length || 1;
+        if (dnaSrc[k].keyword / total < 0.45) lowCoverage.push(k + " " + Math.round((dnaSrc[k].keyword / total) * 100) + "%");
+        const vals = Object.values(dnaDist[k]);
+        if (vals.length < 4) tooDominant.push(k + " 只出现 " + vals.length + " 种");
+        const maxShare = Math.max(...vals) / total;
+        if (maxShare > 0.6) tooDominant.push(k + " 单一取值占 " + Math.round(maxShare * 100) + "%");
+      }
+      check("风格签名完整一致（" + list.length + " 条 × " + dimKeys.length + " 维）",
+        dnaProblems.length === 0, dnaProblems.slice(0, 6).join("；"));
+      check("风格签名关键词覆盖（不靠回退）", lowCoverage.length === 0,
+        lowCoverage.join("、") || dimKeys.map((k) => k + " " + Math.round(dnaSrc[k].keyword / (list.length || 1) * 100) + "%").join(" · "));
+      check("风格签名分布不过度集中", tooDominant.length === 0,
+        tooDominant.join("、") || "DNA 键 " + dnaKeys.size + " / " + list.length);
+    }
 
     /* ---------- 案例数据（独立于 217 条，但 styleRefs 必须指向真实存在的风格） ---------- */
     const cases = sandbox.ART_ATLAS_CASES || [];
