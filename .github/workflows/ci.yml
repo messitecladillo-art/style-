@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# 本项目零运行时依赖，npm test 不需要 npm install —— CI 只跑 Node 本身
+jobs:
+  test:
+    name: 校验（Node ${{ matrix.node }}）
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["18", "20", "22"]
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 准备 Node ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: 运行测试套件
+        run: npm test
+
+      - name: 数据统计
+        run: npm run check
+
+  # 冒烟：确认静态服务器与零外链约束成立
+  smoke:
+    name: 静态服务与零外链
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 准备 Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 启动服务器并检查
+        run: |
+          node tools/serve.mjs --port=8765 > /tmp/serve.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+
+          for i in $(seq 1 30); do
+            curl -s -o /dev/null http://127.0.0.1:8765/ && break
+            sleep 0.5
+          done
+
+          echo "── 静态资源可达性 ──"
+          for path in / /assets/css/tokens.css /assets/js/app.js /data/manifest.js /assets/img/styles/ukiyo-e.jpg; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8765$path")
+            echo "  $path -> $code"
+            [ "$code" = "200" ] || { echo "失败"; cat /tmp/serve.log; exit 1; }
+          done
+
+          echo "── 路径穿越必须被拒绝 ──"
+          for bad in "/../../etc/passwd" "/%2e%2e/%2e%2e/etc/passwd"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --path-as-is "http://127.0.0.1:8765$bad")
+            echo "  $bad -> $code"
+            [ "$code" != "200" ] || { echo "路径穿越未被拦截"; exit 1; }
+          done
+
+          echo "── 零外链约束 ──"
+          # index.html 与样式表不得引用外部资源（字体、脚本、样式、图片）
+          if grep -qE '(src|href)="https?://[^"]*\.(css|js|mjs|woff2?|ttf|jpg|png|svg)"' index.html; then
+            echo "index.html 引用了外部资源"
+            grep -nE '(src|href)="https?://[^"]*\.(css|js|mjs|woff2?|ttf|jpg|png|svg)"' index.html
+            exit 1
+          fi
+          if grep -rqE 'url\((["'"'"'])?https?://' assets/css/; then
+            echo "样式表引用了外部资源"
+            grep -rnE 'url\((["'"'"'])?https?://' assets/css/
+            exit 1
+          fi
+          echo "  无外部资源引用"
+          echo "冒烟检查通过"

@@ -1,0 +1,58 @@
+name: 部署到 GitHub Pages
+
+# 启用方式：仓库 Settings → Pages → Build and deployment → Source 选「GitHub Actions」
+# 启用后每次推送到 main 都会自动部署，站点地址：
+#   https://messitecladillo-art.github.io/style-/
+#
+# 不启用也没有任何影响 —— 项目本身支持 file:// 直接打开。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: 部署
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 部署前校验
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 运行测试套件
+        run: npm test
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@v5
+
+      - name: 上传站点文件
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # 只上传运行时需要的部分：index.html、assets、data
+          path: |
+            index.html
+            assets
+            data
+          if-no-files-found: error
+
+      - name: 发布
+        id: deployment
+        uses: actions/deploy-pages@v4

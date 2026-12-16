@@ -48,6 +48,9 @@
       </nav>
 
       <div class="header-meta">
+        <button type="button" class="help-btn" id="help-btn" aria-label="快捷键与帮助" title="快捷键与帮助（按 ?）">
+          <span aria-hidden="true">?</span>
+        </button>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="true" title="切换暗场展厅 / 暖纸档案">
           <span class="theme-toggle-dot" aria-hidden="true"></span>
           <span class="theme-toggle-text">展厅</span>
@@ -102,6 +105,9 @@
             筛选
           </button>
           <div class="toolbar-right">
+            <button class="btn btn-sm" type="button" data-share="当前视图链接" title="复制包含搜索、筛选与排序状态的链接">
+              复制链接
+            </button>
             <div class="select-wrap">
               <select id="sort-select" aria-label="排序方式">
                 <option value="chrono-asc">年代 · 从早到晚</option>
@@ -456,6 +462,90 @@
   <div class="compare-tray" id="compare-tray" aria-live="polite"></div>
   <div class="toast" id="toast" role="status"></div>
 
+  <!-- ============ 快捷键与帮助 ============ -->
+  <dialog class="help-dialog" id="help-dialog" aria-labelledby="help-title">
+    <form method="dialog" class="dialog-head">
+      <h2 id="help-title">快捷键与帮助</h2>
+      <button class="dialog-close" aria-label="关闭" value="close">
+        <span aria-hidden="true">×</span>
+      </button>
+    </form>
+
+    <div class="dialog-body">
+      <section class="help-section">
+        <h3>全局</h3>
+        <dl class="help-keys">
+          <div><dt><kbd>/</kbd></dt><dd>聚焦搜索框</dd></div>
+          <div><dt><kbd>?</kbd></dt><dd>打开 / 关闭本面板</dd></div>
+          <div><dt><kbd>Esc</kbd></dt><dd>关闭抽屉、清空搜索、关闭弹窗</dd></div>
+          <div><dt><kbd>b</kbd></dt><dd>收藏 / 取消收藏当前条目</dd></div>
+          <div><dt><kbd>c</kbd></dt><dd>把当前条目加入 / 移出对比</dd></div>
+        </dl>
+      </section>
+
+      <section class="help-section">
+        <h3>详情抽屉</h3>
+        <dl class="help-keys">
+          <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>切换上一条 / 下一条</dd></div>
+          <div><dt><kbd>Esc</kbd></dt><dd>关闭抽屉</dd></div>
+        </dl>
+      </section>
+
+      <section class="help-section">
+        <h3>顶栏</h3>
+        <dl class="help-keys">
+          <div><dt><span class="help-chip">展厅 / 档案</span></dt><dd>切换暗场展厅与暖纸档案两套主题</dd></div>
+          <div><dt><span class="help-chip">?</span></dt><dd>打开本面板</dd></div>
+        </dl>
+      </section>
+
+      <section class="help-section">
+        <h3>会用到的地方</h3>
+        <ul class="help-notes">
+          <li><b>收藏与笔记</b>只存在本机浏览器，换设备或清缓存会丢 —— 收藏页可导出 JSON 备份。</li>
+          <li><b>界面工作台</b>的五个标签回答前端选型的五个问题，第五个标签能导出给 AI 的规则包。</li>
+          <li><b>分享</b>：任何筛选、搜索、排序状态都在地址栏里，直接复制链接即可。</li>
+          <li>找不到想要的风格？<a href="#/about">关于页</a>列了下一批优先补充的方向。</li>
+        </ul>
+      </section>
+    </div>
+
+    <form method="dialog" class="dialog-foot">
+      <button class="btn" value="onboard" data-help-action="onboard">重新查看引导</button>
+      <button class="btn btn-primary" value="close">知道了</button>
+    </form>
+  </dialog>
+
+  <!-- ============ 首次访问引导 ============ -->
+  <dialog class="onboard-dialog" id="onboard-dialog" aria-labelledby="onboard-title">
+    <div class="dialog-body">
+      <span class="eyebrow">欢迎</span>
+      <h2 id="onboard-title">一份可以继续生长的艺术风格图谱</h2>
+      <p class="onboard-lead">这里收录了 217 条世界艺术与设计风格 —— 从拉斯科洞穴到生成式界面。每条都交代它何时何地出现、为什么长成这样，以及与谁相连。</p>
+
+      <ol class="onboard-steps">
+        <li>
+          <b>搜索与筛选</b>
+          <p>按类别、时期、地区、媒介、题材层层收窄，或按 <kbd>/</kbd> 直接搜「浮世绘」「包豪斯」「非洲」。</p>
+        </li>
+        <li>
+          <b>界面工作台</b>
+          <p>点顶栏「界面」，看任意一条风格做成前端会是什么样：配色、组件形态、四个页面的仪式、动效，以及能直接喂给 AI 的规则包。</p>
+        </li>
+        <li>
+          <b>收藏与对比</b>
+          <p>星标收藏（<kbd>b</kbd>）、加入对比（<kbd>c</kbd>），并排看两条风格差在哪。收藏页还能写笔记并导出。</p>
+        </li>
+      </ol>
+
+      <p class="onboard-foot-note">随时按 <kbd>?</kbd> 查看全部快捷键。</p>
+    </div>
+
+    <form method="dialog" class="dialog-foot">
+      <button class="btn btn-primary" value="start">开始探索</button>
+    </form>
+  </dialog>
+
   <div class="boot-error" id="boot-error" hidden>
     <div class="boot-error-inner">
       <h1>数据没能载入</h1>
@@ -506,6 +596,8 @@
   <script defer src="assets/js/views/timeline.js"></script>
   <script defer src="assets/js/views/graph.js"></script>
   <script defer src="assets/js/views/about.js"></script>
+  <script defer src="assets/js/help.js"></script>
+  <script defer src="assets/js/share.js"></script>
   <script defer src="assets/js/app.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {

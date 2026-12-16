@@ -1,19 +1,56 @@
 # 艺格 · 世界艺术风格图谱
 
+[![CI](https://github.com/messitecladillo-art/style-/actions/workflows/ci.yml/badge.svg)](https://github.com/messitecladillo-art/style-/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSES.md)
+[![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-green.svg)](LICENSES.md)
+[![Node ≥18](https://img.shields.io/badge/node-%E2%89%A518-brightgreen.svg)](package.json)
+[![Zero deps](https://img.shields.io/badge/dependencies-0-orange.svg)](package.json)
+
 一份可继续生长的**视觉风格资料底稿**。收录 217 条风格与画派，跨媒介、跨地域、跨时代，从史前岩画到生成式界面。纯静态站点，无构建步骤、无运行时依赖、无外链请求。
 
 目录分十一类：古代与源流、宗教与仪式、绘画与版画、现代主义、战后与当代、设计与视觉传达、建筑与空间、摄影与电影、工艺与纺织、数字与网络，以及**画派与团体**——后者按师承、地域或宣言组织，与“风格”互为补充。
 
 设计类里另收了一组**平台设计生态**：苹果人机界面、微软 Fluent、IBM Carbon、Adobe Spectrum、GitHub Primer、Shopify Polaris、蚂蚁 Ant Design、腾讯 TDesign、字节 Arco、三星 One UI。它们带 `ui` 令牌字段，界面工作台会直接采用其真实色值与圆角，而不是从色板推导。
 
-## 打开方式
+## 30 秒开始
 
-两种都可以：
+```bash
+# 方式一：零安装 —— 直接双击 index.html（支持 file://）
 
-1. **直接双击 `index.html`**。全站用经典 `<script>` 加载，`file://` 下可用；收藏与笔记写入 `localStorage`。
-2. 或起一个本地服务（推荐，便于调试）：`python -m http.server 8765`，访问 `http://127.0.0.1:8765/`。
+# 方式二：本地服务器（需要 Node 18+，不需要 npm install）
+git clone https://github.com/messitecladillo-art/style-.git
+cd style-
+npm run serve        # → http://127.0.0.1:8765/
+```
 
-首次打开会看到图谱主视图。顶部导航四个视图：
+改数据或代码后跑一遍校验：
+
+```bash
+npm test             # 数据 + 语法 + 样式 + 217 条变体唯一性，全绿才算过
+```
+
+## 使用指南
+
+首次打开会弹出三步引导，之后不再打扰。随时按 <kbd>?</kbd> 打开快捷键面板。
+
+| 快捷键 | 作用 |
+| --- | --- |
+| <kbd>/</kbd> | 聚焦搜索框 |
+| <kbd>?</kbd> | 打开 / 关闭快捷键面板 |
+| <kbd>Esc</kbd> | 关闭抽屉、清空搜索、关闭弹窗 |
+| <kbd>b</kbd> | 收藏 / 取消收藏当前条目 |
+| <kbd>c</kbd> | 把当前条目加入 / 移出对比 |
+| <kbd>←</kbd> <kbd>→</kbd> | 详情抽屉内切换上一条 / 下一条 |
+
+顶栏右侧可以切换**暗场展厅 / 暖纸档案**两套主题。
+
+**分享**：搜索、筛选、排序、当前条目、当前标签页全部编码在地址栏里。点「复制链接」即可把当前画面发给别人，对方打开就是同一个状态。
+
+**打印**：详情抽屉与校订表可以直接打印或导出 PDF —— 交互控件自动隐藏，强制白底黑字。
+
+**数据备份**：收藏与笔记只存在本机浏览器，收藏页可导出为 JSON，换设备时再导入。
+
+### 六个视图
 
 | 视图 | 路由 | 作用 |
 | --- | --- | --- |
@@ -272,4 +309,44 @@ ui: { bg: "#f5f5f7", surface: "#ffffff", ink: "#1b1b1b", line: "#d8d8dc", accent
 ## 文档
 
 - `docs/CONTENT-PLAN.md`：名录、类别配额与收录标准（含第二版新增清单）。
-- `docs/MAINTENANCE.md`：字段细则、界面工作台维护、图片授权流程、常见问题与发布检查清单。
+- `docs/MAINTENANCE.md`：字段细则、界面工作台维护、主题与动效、条目级变体、图片授权流程、发布检查清单。
+- [CONTRIBUTING.md](CONTRIBUTING.md)：十分钟提交第一个 PR。
+- [CHANGELOG.md](CHANGELOG.md)：版本变更记录。
+
+## 路线图
+
+**内容**
+
+- 补齐覆盖缺口：毛利 kowhaiwhai、东南亚古典、西非宫廷艺术、漆艺、拉美现代主义（清单见 `#/about`）
+- 地区配额再平衡：当前欧洲条目偏多（109/217，按多值地区计）
+- 关系数据第二轮校订：补充回链、校正与年代矛盾的方向
+
+**产品**
+
+- 收藏与笔记的跨设备同步（目前只能导出 JSON 手动迁移）
+- 图谱的虚拟滚动（217 张卡片当前一次性渲染，FCP 约 650ms）
+- 界面工作台导出真实可用的组件代码（当前是规则包与令牌）
+
+**工程**
+
+- GitHub Pages 自动部署（工作流已就绪，需在仓库设置里启用）
+- 视觉回归测试（截图比对）接入 CI
+
+想参与任何一项？先看 [CONTRIBUTING.md](CONTRIBUTING.md)，或直接开 issue 讨论方向。
+
+## 许可
+
+本项目由三部分组成，适用**不同**许可，详见 [LICENSES.md](LICENSES.md)：
+
+| 部分 | 许可 | 使用要求 |
+| --- | --- | --- |
+| 代码（`index.html`、`assets/`、`tools/`、`docs/`） | MIT | 保留版权声明 |
+| 数据与文案（`data/`） | CC BY 4.0 | 署名 + 附来源链接 |
+| 图片（`assets/img/styles/`） | **逐条授权** | 查 `credits.json`；9 张 CC BY-SA 需署名且衍生作品沿用相同许可 |
+
+## 致谢
+
+- **图片**：Cleveland Museum of Art、The Metropolitan Museum of Art（Open Access）、Wikimedia Commons、Openverse 及其背后每一位摄影师与扫描员
+- **设计灵感**：[pear.no](https://pear.no/) —— 「界面退成中性场，把色彩让给内容」
+- **数据**：艺术史出版物、馆藏页面与展览图录，具体出处见各条目的 `sources` 字段
+- **每一位贡献者**：见 [贡献者列表](https://github.com/messitecladillo-art/style-/graphs/contributors)

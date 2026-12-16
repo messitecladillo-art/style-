@@ -26,6 +26,19 @@
     drawer.addEventListener("keydown", onKeydown);
     drawer.addEventListener("click", onClick);
     drawer.addEventListener("input", onInput);
+
+    /* 兜底：焦点不在抽屉里时 Esc 也能关闭。
+       正常情况下焦点会被锁在抽屉内，但屏幕阅读器、焦点元素被隐藏（打印、切换视图）时
+       keydown 不会冒泡到 drawer，这时由这里接手。
+       原生 <dialog> 打开时不抢 Esc —— 它自己会处理。 */
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (!drawer || !drawer.classList.contains("is-open")) return;
+      if (drawer.contains(document.activeElement)) return;
+      if (document.querySelector("dialog[open]")) return;
+      e.preventDefault();
+      close();
+    });
   }
 
   function relationLabel(type) {
@@ -153,6 +166,7 @@
           '<div class="drawer-actions">' +
             '<button class="btn btn-sm ' + (saved ? "btn-accent" : "") + '" type="button" id="drawer-save" aria-pressed="' + saved + '">' + (saved ? "已收藏" : "收藏") + '</button>' +
             '<button class="btn btn-sm" type="button" id="drawer-compare">' + (inCompare ? "移出对比" : "加入对比") + '</button>' +
+            '<button class="btn btn-sm" type="button" data-share="条目链接" title="复制这条风格的链接">复制链接</button>' +
             '<a class="btn btn-sm" href="' + u.esc((style.sources[0] || {}).url || "#") + '" target="_blank" rel="noopener noreferrer">查看来源</a>' +
           '</div>' +
         '</section>' +

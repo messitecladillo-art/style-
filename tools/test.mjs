@@ -1,0 +1,221 @@
+/* 零依赖测试套件 —— `npm test`
+   不需要浏览器、不需要 npm install，CI 里能直接跑。
+
+   1. 数据校验（validate --strict）
+   2. 全量 JS 语法
+   3. CSS 括号配对
+   4. index.html 脚本顺序与 data/manifest.js 一致
+   5. 217 条变体指纹唯一
+   6. 217 条图表数据签名唯一 */
+
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { join, resolve, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+import { spawnSync } from "node:child_process";
+
+const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
+
+const results = [];
+function check(name, pass, detail) {
+  results.push({ name, pass, detail });
+  console.log((pass ? "  PASS  " : "  FAIL  ") + name + (detail ? "\n          " + detail : ""));
+}
+
+function walk(dir, out = []) {
+  for (const f of readdirSync(dir)) {
+    const p = join(dir, f);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else out.push(p);
+  }
+  return out;
+}
+
+console.log("\n艺格 · 测试套件\n" + "─".repeat(56));
+
+/* ---------- 1. 数据校验 ---------- */
+{
+  const r = spawnSync(process.execPath, [join(ROOT, "tools/validate.mjs"), "--strict"], { encoding: "utf8" });
+  const out = (r.stdout || "") + (r.stderr || "");
+  const tail = out.trim().split("\n").slice(-2).join(" / ");
+  check("数据校验 validate --strict", r.status === 0, r.status === 0 ? tail : out.trim().split("\n").slice(-12).join("\n          "));
+}
+
+/* ---------- 2. JS 语法 ---------- */
+{
+  const files = [...walk(join(ROOT, "assets/js")), ...walk(join(ROOT, "data"))].filter((f) => f.endsWith(".js"));
+  const bad = [];
+  for (const f of files) {
+    try {
+      new vm.Script(readFileSync(f, "utf8"), { filename: f });
+    } catch (e) {
+      bad.push(relative(ROOT, f) + "：" + e.message);
+    }
+  }
+  check("JS 语法（" + files.length + " 个脚本）", bad.length === 0, bad.join("\n          "));
+}
+
+/* ---------- 3. CSS 括号配对 ---------- */
+{
+  const dir = join(ROOT, "assets/css");
+  const bad = [];
+  let n = 0;
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".css"))) {
+    n++;
+    const s = readFileSync(join(dir, f), "utf8");
+    let open = 0, close = 0;
+    for (const c of s) { if (c === "{") open++; else if (c === "}") close++; }
+    if (open !== close) bad.push(f + "：{ " + open + " 个，} " + close + " 个");
+  }
+  check("CSS 括号配对（" + n + " 个文件）", bad.length === 0, bad.join("\n          "));
+}
+
+/* ---------- 4. 脚本顺序 ---------- */
+{
+  const html = readFileSync(join(ROOT, "index.html"), "utf8");
+  const inHtml = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]);
+  const manifest = readFileSync(join(ROOT, "data/manifest.js"), "utf8");
+  const inManifest = [...manifest.matchAll(/"(data\/[^"]+\.js)"/g)].map((m) => m[1]);
+  const missing = inManifest.filter((s) => !inHtml.includes(s));
+  const dup = inHtml.filter((s, i) => inHtml.indexOf(s) !== i);
+  const notExist = inHtml.filter((s) => !existsSync(join(ROOT, s)));
+  const ok = missing.length === 0 && dup.length === 0 && notExist.length === 0;
+  const detail = [
+    missing.length ? "manifest 里有但 index.html 没引入：" + missing.join(", ") : "",
+    dup.length ? "重复引入：" + dup.join(", ") : "",
+    notExist.length ? "文件不存在：" + notExist.join(", ") : ""
+  ].filter(Boolean).join("\n          ");
+  check("脚本顺序与 manifest 一致（" + inHtml.length + " 个）", ok, detail);
+}
+
+/* ---------- 5 & 6. 变体与图表唯一性（在 vm 沙箱里跑真实脚本） ---------- */
+{
+  const noop = () => {};
+  const mkEl = () => ({
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener: noop,
+    removeEventListener: noop,
+    classList: { add: noop, remove: noop, contains: () => false, toggle: noop },
+    style: { setProperty: noop, removeProperty: noop },
+    setAttribute: noop,
+    removeAttribute: noop,
+    getAttribute: () => null,
+    appendChild: noop,
+    removeChild: noop,
+    insertAdjacentHTML: noop,
+    closest: () => null,
+    contains: () => false,
+    focus: noop,
+    scrollIntoView: noop,
+    getBoundingClientRect: () => ({ top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }),
+    dataset: {},
+    children: [],
+    innerHTML: "",
+    textContent: ""
+  });
+  const doc = {
+    documentElement: mkEl(),
+    body: mkEl(),
+    head: mkEl(),
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    getElementById: () => null,
+    createElement: () => mkEl(),
+    createDocumentFragment: () => mkEl(),
+    addEventListener: noop,
+    removeEventListener: noop,
+    readyState: "complete"
+  };
+  const sandbox = {
+    console,
+    setTimeout, clearTimeout, setInterval, clearInterval,
+    requestAnimationFrame: noop,
+    cancelAnimationFrame: noop,
+    addEventListener: noop,
+    removeEventListener: noop,
+    dispatchEvent: noop,
+    location: { hash: "", href: "file:///", search: "", pathname: "/" },
+    history: { replaceState: noop, pushState: noop },
+    localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
+    matchMedia: () => ({ matches: false, addEventListener: noop, removeEventListener: noop }),
+    IntersectionObserver: class { observe() {} unobserve() {} disconnect() {} },
+    ResizeObserver: class { observe() {} disconnect() {} },
+    MutationObserver: class { observe() {} disconnect() {} },
+    getComputedStyle: () => ({ getPropertyValue: () => "", setProperty: noop }),
+    navigator: { clipboard: { writeText: () => Promise.resolve() }, userAgent: "node" },
+    document: doc,
+    URLSearchParams,
+    fetch: () => Promise.reject(new Error("本项目不应发起 fetch"))
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+
+  /* 只加载到 uilang.js 为止 —— 视图脚本会做 DOM 操作，这里不需要 */
+  const html = readFileSync(join(ROOT, "index.html"), "utf8");
+  const all = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]);
+  const stopAt = all.indexOf("assets/js/uilang.js");
+  const scripts = stopAt === -1 ? all : all.slice(0, stopAt + 1);
+
+  let loadErr = null;
+  for (const s of scripts) {
+    const p = join(ROOT, s);
+    if (!existsSync(p)) continue;
+    try {
+      vm.runInContext(readFileSync(p, "utf8"), sandbox, { filename: s });
+    } catch (e) {
+      loadErr = s + "：" + e.message;
+      break;
+    }
+  }
+
+  if (loadErr) {
+    check("变体指纹唯一（217 条）", false, "脚本加载失败：" + loadErr);
+    check("图表数据唯一（217 条）", false, "脚本加载失败");
+  } else {
+    const A = sandbox.ART_ATLAS;
+    const U = A.uiLang;
+    const list = A.data && A.data.all ? A.data.all : [];
+    const fp = new Map(), chart = new Map();
+    const dimDist = {};
+
+    for (const s of list) {
+      const L = U.resolve(s, false);
+      const key = L.variant.key;
+      fp.set(key, (fp.get(key) || 0) + 1);
+      const html2 = U.chart(s, [42, 66, 38, 78, 54, 88, 62], L);
+      const heights = (html2.match(/height:(\d+)%/g) || []).join(",");
+      const ck = L.variant.bars + "|" + heights;
+      chart.set(ck, (chart.get(ck) || 0) + 1);
+      for (const k of U.VARIANT_KEYS) {
+        dimDist[k] = dimDist[k] || {};
+        dimDist[k][L.variant[k]] = (dimDist[k][L.variant[k]] || 0) + 1;
+      }
+    }
+
+    const dupFp = [...fp.entries()].filter(([, n]) => n > 1);
+    check("变体指纹唯一（" + list.length + " 条）", list.length > 0 && dupFp.length === 0,
+      dupFp.length ? "重复指纹 " + dupFp.length + " 组：" + dupFp.slice(0, 3).map(([k, n]) => k + " ×" + n).join("; ") : "");
+
+    const dupChart = [...chart.entries()].filter(([, n]) => n > 1);
+    check("图表数据唯一（" + list.length + " 条）", dupChart.length === 0,
+      dupChart.length ? "重复 " + dupChart.length + " 组，涉及 " + dupChart.reduce((a, [, n]) => a + n, 0) + " 条" : "");
+
+    /* 维度分布健康度：任何取值都不应完全缺失（哈希偏斜的信号） */
+    const starved = [];
+    for (const k of U.VARIANT_KEYS) {
+      const allowed = U.VARIANTS[k];
+      const got = Object.keys(dimDist[k] || {});
+      const miss = allowed.filter((v) => !got.includes(v));
+      if (miss.length) starved.push(k + " 缺 " + miss.join("/"));
+    }
+    check("变体维度分布无缺失取值", starved.length === 0, starved.join("\n          "));
+  }
+}
+
+/* ---------- 汇总 ---------- */
+const failed = results.filter((r) => !r.pass);
+console.log("─".repeat(56));
+console.log((failed.length ? "失败 " + failed.length + " / " : "全部通过 ") + results.length + " 项\n");
+process.exit(failed.length ? 1 : 0);

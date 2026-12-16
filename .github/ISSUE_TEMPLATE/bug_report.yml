@@ -1,0 +1,90 @@
+name: Bug 报告
+description: 界面或功能出错、显示异常、交互不工作
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢报告。先确认一下你要报的是哪一类：
+
+        - **数据错误**（年代、地区、关系写错）→ 请用「条目勘误」模板，那个更快
+        - **图片授权问题** → 请用「条目勘误」模板
+        - 这里只处理**界面与功能**问题
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 问题描述
+      description: 发生了什么？你期望发生什么？
+      placeholder: |
+        点击「加入对比」后，底部对比托盘没有出现。
+        我期望：托盘弹出并显示刚加入的条目。
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 越具体越好，最好能让别人照着做一遍
+      placeholder: |
+        1. 打开 #/atlas
+        2. 搜「浮世绘」
+        3. 点击卡片左下角的「+ 对比」
+        4. 底部没有任何变化
+    validations:
+      required: true
+
+  - type: dropdown
+    id: view
+    attributes:
+      label: 发生在哪个视图
+      multiple: true
+      options:
+        - 图谱（#/atlas）
+        - 时间轴（#/timeline）
+        - 谱系（#/graph）
+        - 界面工作台（#/ui）
+        - 收藏（#/saved）
+        - 并排对比（#/compare）
+        - 校订表（#/review）
+        - 关于（#/about）
+        - 顶栏 / 导航 / 主题切换
+        - 详情抽屉
+        - 多个视图都有
+    validations:
+      required: true
+
+  - type: dropdown
+    id: theme
+    attributes:
+      label: 主题
+      options:
+        - 暗场展厅（默认）
+        - 暖纸档案
+        - 两个都有
+        - 不确定
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: 浏览器与系统
+      placeholder: Chrome 131 / Windows 11，屏幕 1440×900
+    validations:
+      required: true
+
+  - type: textarea
+    id: console
+    attributes:
+      label: 控制台报错
+      description: 按 F12 打开控制台，把红色报错贴过来（如果有）
+      render: shell
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+      description: 截图、录屏、URL、任何可能有用的线索

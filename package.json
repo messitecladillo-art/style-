@@ -1,16 +1,38 @@
 {
   "name": "art-atlas-of-styles",
-  "version": "0.1.0",
+  "version": "0.9.0",
   "private": true,
-  "description": "艺格 · 世界艺术风格图谱：纯静态的艺术风格资料库",
+  "description": "艺格 · 世界艺术风格图谱：217 条世界艺术与设计风格的资料库与前端选型工作台。纯静态、零构建、零依赖。",
   "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/messitecladillo-art/style-",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/messitecladillo-art/style-.git"
+  },
+  "bugs": {
+    "url": "https://github.com/messitecladillo-art/style-/issues"
+  },
+  "keywords": [
+    "art-history",
+    "design-system",
+    "design-tokens",
+    "style-guide",
+    "static-site",
+    "wcag",
+    "zero-dependency"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
+    "serve": "node tools/serve.mjs",
+    "test": "node tools/test.mjs",
     "check": "node tools/validate.mjs && node tools/stats.mjs",
     "validate": "node tools/validate.mjs",
     "validate:strict": "node tools/validate.mjs --strict",
     "images": "node tools/fetch-images.mjs",
     "images:manifest": "node tools/gen-image-manifest.mjs",
-    "contact-sheet": "node tools/contact-sheet.mjs",
-    "serve": "python -m http.server 8765"
+    "contact-sheet": "node tools/contact-sheet.mjs"
   }
 }

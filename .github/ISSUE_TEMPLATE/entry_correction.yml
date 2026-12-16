@@ -1,0 +1,92 @@
+name: 条目勘误 / 补充
+description: 某条风格的年代、地区、摘要、关系、图片有误或可补充
+title: "[条目] "
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        数据错误比数据缺失更麻烦，所以这份表单重点是**依据**。
+
+        如果你只是想建议收录一条新风格，请在「功能建议」里提，或直接按
+        [CONTRIBUTING 的「加一条风格」](https://github.com/messitecladillo-art/style-/blob/main/CONTRIBUTING.md#加一条风格) 提交 PR。
+
+  - type: input
+    id: id
+    attributes:
+      label: 条目 id
+      description: 详情抽屉顶部的英文标识，或 URL 里 #/atlas/s/ 后面的部分
+      placeholder: ukiyo-e
+    validations:
+      required: true
+
+  - type: input
+    id: name
+    attributes:
+      label: 条目中文名
+      placeholder: 浮世绘
+    validations:
+      required: true
+
+  - type: dropdown
+    id: field
+    attributes:
+      label: 哪一类问题
+      multiple: true
+      options:
+        - 年代 / 精度（period）
+        - 地区（regions / origin）
+        - 媒介 / 题材（media / themes）
+        - 摘要或描述（summary / description）
+        - 可观察特征（traits）
+        - 色板（palette）
+        - 关系（relations）
+        - 艺术家 / 代表作（artists / works）
+        - 图片内容不对或质量太差
+        - 图片授权信息有误
+        - 界面演示的视觉语法归类（grammar）
+        - 错别字 / 表述
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: current
+    attributes:
+      label: 现在的内容
+      description: 照抄站内显示的原文即可
+    validations:
+      required: true
+
+  - type: textarea
+    id: should
+    attributes:
+      label: 应该是什么
+      description: 给出你认为正确的写法
+    validations:
+      required: true
+
+  - type: textarea
+    id: source
+    attributes:
+      label: 依据（最重要）
+      description: |
+        哪本书、哪个馆藏页面、哪篇论文、哪个展览图录？
+        维护者无法逐条复核艺术史判断，有依据的改动会被优先合并，只有结论没有来源的会被搁置。
+      placeholder: |
+        《中国珐琅器收藏鉴赏全集》第 12 页；故宫博物院藏品页 https://...
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: license
+    attributes:
+      label: 如果涉及图片
+      options:
+        - label: 这张图的授权信息与 `assets/img/credits.json` 里记录的不一致
+        - label: 这张图疑似有版权问题，建议撤下
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充说明

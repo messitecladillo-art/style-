@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题
+    url: https://github.com/messitecladillo-art/style-/security/advisories/new
+    about: 请不要用公开 issue 报告安全问题，走私密报告通道，详见 SECURITY.md
+  - name: 使用问题 / 想法讨论
+    url: https://github.com/messitecladillo-art/style-/discussions
+    about: 不确定是不是 bug、想聊聊方向、想问用法 —— 都适合发在讨论区
+  - name: 贡献指南
+    url: https://github.com/messitecladillo-art/style-/blob/main/CONTRIBUTING.md
+    about: 十分钟提交第一个 PR：环境、字段要求、校验命令、图片授权底线

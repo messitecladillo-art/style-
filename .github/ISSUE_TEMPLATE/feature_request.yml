@@ -1,0 +1,69 @@
+name: 功能建议
+description: 建议新增功能、改进体验、或收录一条新风格
+title: "[建议] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提之前可以先看看 [已知边界](https://github.com/messitecladillo-art/style-/blob/main/README.md#已知边界)，
+        那里列了当前刻意不做的事和已知的覆盖缺口。
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 建议类型
+      options:
+        - 新功能
+        - 现有功能改进
+        - 收录一条新风格（只是提议，暂不提交 PR）
+        - 文档 / 指引
+        - 性能
+        - 无障碍
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你遇到的问题是什么
+      description: 先说问题，再说方案 —— 有时候现有功能已经能解决，只是没被发现
+      placeholder: |
+        我想一次对比三种风格的落地页，现在并排对比只能两个。
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 你希望怎样解决
+      description: 可以是具体设计，也可以只是方向
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 你考虑过的替代方案
+      description: 以及它们为什么不够好
+
+  - type: dropdown
+    id: constraint
+    attributes:
+      label: 这个改动是否需要突破项目约束
+      description: |
+        本项目坚持：零构建、零外链、零运行时依赖、file:// 可用。
+        如果你的建议需要引入框架或 CDN，请说明为什么值得。
+      options:
+        - 不需要，在现有约束内可以做到
+        - 需要突破约束（请在下面说明理由）
+        - 不确定
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充说明
+      description: 参考项目、截图、任何背景信息

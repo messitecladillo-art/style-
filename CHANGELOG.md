@@ -1,0 +1,108 @@
+# 变更日志
+
+本文件记录所有值得注意的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
+版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+## [0.9.0] - 2026-12-17
+
+### 新增
+
+- **快捷键面板**：按 `?` 打开，列出全部快捷键与用途；顶栏加帮助入口
+- **首次访问引导**：三步说明（搜索筛选 / 五标签工作台 / 收藏对比），`localStorage` 记住不再打扰
+- **分享链接**：详情抽屉与筛选结果可一键复制链接（URL 已含完整状态）
+- **打印样式**：详情与校订表可打印，自动隐藏导航、筛选与交互控件
+- **图片加载兜底**：失败时显示样式化占位而非破图
+- **零依赖本地服务器** `tools/serve.mjs`，`npm run serve` 不再依赖 python
+- **分层许可**：代码 MIT、数据与文案 CC BY 4.0、图片逐条授权，见 `LICENSES.md`
+- **开源协作设施**：`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`SECURITY.md`、`CHANGELOG.md`、`.editorconfig`
+- **GitHub 模板与 CI**：issue 模板（bug / 条目勘误 / 功能建议）、PR 模板、CI 工作流
+- **`npm test`**：一键跑数据校验 + JS 语法 + CSS 配对 + 217 条变体唯一性
+
+### 变更
+
+- `package.json` 版本号与 `data/version.js` 同步到 0.9.0，补齐 license / repository / engines
+- README 重构为「快速开始 → 使用指南 → 核心功能 → 结构 → 路线图」顺序
+
+## [0.8.0] - 2026-12-06
+
+### 新增
+
+- **条目级设计变体**：按条目 id 派生十个维度（骨架、按钮、卡片、标题、密度、主视觉、装饰位置、图表、导航、统计块），组合数 115 万，217 条指纹互不相同
+- 图表柱数与高度由独立哈希决定，217 条数据签名无重复
+- AI 交接规则包新增「条目级变体」一节，`CLAUDE.md` 与 Cursor 规则都带上
+
+### 修复
+
+- **哈希缺陷**：`seedOf` 用普通乘法，超过 2^53 后丢失低位精度，取模严重偏斜 —— `card` 的 `bare`、`decor` 的 `br`、`title` 的 `wide` 从未出现过。改用 `Math.imul` + murmur3 雪崩终结器
+- **图表数据碰撞**：`wave` 模式相位只有 7 种、振幅固定，54 条共用 35 种组合。补相位、振幅、频率三个自由度后归零
+- `media: round` 主视觉塌陷（`aspect-ratio` + `height:auto` 遇绝对定位内容）
+
+## [0.7.0] - 2026-12-06
+
+### 新增
+
+- **双主题**：暗场展厅（默认）/ 暖纸档案，`<head>` 同步初始化防首屏闪烁
+- **风格光谱**：canvas 把 217 条色板铺成缓慢流动的色带，贴在首屏底部
+- **滚动揭示**：IntersectionObserver 错峰入场，滚到底有兜底
+- 主题色工具：`A.catVar` / `A.catHex` / `A.relVar` / `A.relHex` / `A.invalidateTheme`
+
+### 变更
+
+- 排版改为极端字号对比：首屏标题 `clamp(46px, min(7.6vw, 10vh), 136px)`，标签 9–11px 等宽 + `.2em` 字距
+- 页边距改视口比例 `--gutter: 5.3vw`，容器 1680px
+- 类别色、关系色、状态色全部改为跟随主题的 CSS 变量
+
+### 修复
+
+- 窄屏滚动引导压住搜索框
+- 分段控件与工具栏激活态在深色下变成刺眼的白底黑字
+- 两套主题的 `--ink-3` 都校到 WCAG AA（浅 `#6f6a61` / 深 `#8b867c`）
+
+## [0.6.0] - 2026-11-22
+
+### 新增
+
+- 第五标签「AI 交接」：AI 生成友好度 / 返工风险评分、Design intent 与反同质化禁令、10 类状态矩阵、可勾选验收清单、7 份规则包、CSS 回贴漂移比对
+- 详情抽屉显示风险徽章
+
+## [0.5.0] - 2026-11-21
+
+### 新增
+
+- 设计语言层：19 族组件形态 × 4 个页面仪式 × 19 套动效配方，条目级稳定种子，两个独立开关与重放
+
+## [0.4.0] - 2026-11-21
+
+### 新增
+
+- 视觉证据（馆藏原作 / 程序样张 / 平台迷你网站）
+- 19 类视觉语法（纹理、母题、版式、框形）
+
+## [0.3.0] - 2026-11-21
+
+### 新增
+
+- 四标签工作台：WCAG 审计、OKLab 色阶、CSS / SCSS / Tailwind / W3C 导出、组件画廊、并排对比
+
+## [0.2.0] - 2026-11-21
+
+### 新增
+
+- 条目扩充至 217 条，拆分为 11 个类别分片
+- 首页统计改为动态计算
+
+## [0.1.0] - 2026-11-21
+
+### 新增
+
+- 初版：世界艺术风格图谱，含图谱、时间轴、谱系、收藏、关于五个视图
+
+[0.9.0]: https://github.com/messitecladillo-art/style-/releases/tag/v0.9.0
+[0.8.0]: https://github.com/messitecladillo-art/style-/releases/tag/v0.8.0
+[0.7.0]: https://github.com/messitecladillo-art/style-/releases/tag/v0.7.0
+[0.6.0]: https://github.com/messitecladillo-art/style-/releases/tag/v0.6.0
+[0.5.0]: https://github.com/messitecladillo-art/style-/releases/tag/v0.5.0
+[0.4.0]: https://github.com/messitecladillo-art/style-/releases/tag/v0.4.0
+[0.3.0]: https://github.com/messitecladillo-art/style-/releases/tag/v0.3.0
+[0.2.0]: https://github.com/messitecladillo-art/style-/releases/tag/v0.2.0
+[0.1.0]: https://github.com/messitecladillo-art/style-/releases/tag/v0.1.0

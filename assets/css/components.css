@@ -1258,3 +1258,384 @@ body.has-tray {
     transition: none;
   }
 }
+
+/* ---------- 顶栏帮助按钮 ---------- */
+.help-btn {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--ink-3);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+.help-btn:hover {
+  color: var(--ink);
+  border-color: var(--ink-3);
+  background: var(--paper-2);
+}
+
+.help-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+/* ---------- dialog：帮助面板与首次引导 ---------- */
+.help-dialog,
+.onboard-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.onboard-dialog {
+  width: min(620px, calc(100vw - 32px));
+}
+
+.help-dialog::backdrop,
+.onboard-dialog::backdrop {
+  background: var(--scrim);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dialog-head h2 {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.dialog-close {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink-3);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.dialog-close:hover {
+  color: var(--ink);
+  background: var(--paper-2);
+}
+
+.dialog-close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.dialog-body {
+  padding: 20px 24px;
+  max-height: calc(100vh - 190px);
+  overflow-y: auto;
+}
+
+.dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 24px 18px;
+  border-top: 1px solid var(--line);
+}
+
+/* 快捷键列表 */
+.help-section + .help-section {
+  margin-top: 22px;
+}
+
+.help-section h3 {
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.help-keys {
+  display: grid;
+  gap: 8px;
+}
+
+.help-keys > div {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.help-keys dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.help-keys dd {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+}
+
+.help-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+}
+
+.help-notes {
+  display: grid;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.help-notes b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.help-notes a {
+  color: var(--accent);
+  border-bottom: 1px solid var(--accent-soft);
+}
+
+/* 首次引导 */
+.onboard-dialog .dialog-body {
+  padding: 28px 28px 8px;
+}
+
+.onboard-dialog h2 {
+  margin-top: 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: var(--tracking-display);
+}
+
+.onboard-lead {
+  margin-top: 12px;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+
+.onboard-steps {
+  display: grid;
+  gap: 16px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: onboard-step;
+}
+
+.onboard-steps li {
+  position: relative;
+  padding-left: 36px;
+  counter-increment: onboard-step;
+}
+
+.onboard-steps li::before {
+  content: counter(onboard-step);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+}
+
+.onboard-steps b {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.onboard-steps p {
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+
+.onboard-steps kbd {
+  margin: 0 1px;
+}
+
+.onboard-foot-note {
+  margin-top: 20px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+@media (max-width: 520px) {
+  .help-keys > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .dialog-head,
+  .dialog-body,
+  .dialog-foot {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .onboard-dialog .dialog-body {
+    padding: 22px 18px 6px;
+  }
+}
+
+/* ---------- 打印 ----------
+   资料站常被打印或导出 PDF：隐藏一切交互控件，强制白底黑字，
+   抽屉打开时改为跟随文档流，卡片与表格不跨页断裂。 */
+@media print {
+  .site-header,
+  .filters,
+  .filter-overlay,
+  .atlas-toolbar,
+  .hero-bar,
+  .hero-scroll,
+  .hero-spectrum,
+  .compare-tray,
+  .toast,
+  .help-btn,
+  .theme-toggle,
+  .drawer-backdrop,
+  .drawer-bar,
+  .drawer-actions,
+  .card-fav,
+  .card-compare,
+  .skip-link,
+  dialog,
+  .boot-error {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  body::before {
+    display: none !important;
+  }
+
+  /* 暗场主题也要按白底黑字打印 */
+  html[data-theme="dark"] {
+    --paper: #fff;
+    --paper-2: #f6f6f6;
+    --ink: #000;
+    --ink-2: #333;
+    --ink-3: #666;
+    --line: #ccc;
+    --line-strong: #999;
+    --accent: #000;
+  }
+
+  .drawer {
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    transform: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    pointer-events: auto !important;
+  }
+
+  .drawer:not(.is-open) {
+    display: none !important;
+  }
+
+  .card,
+  .drawer-section,
+  .spec-table,
+  .review-table,
+  .data-table {
+    break-inside: avoid;
+  }
+
+  img {
+    max-width: 100% !important;
+    break-inside: avoid;
+  }
+
+  /* 打印件里链接点不了，把地址写出来 */
+  .drawer a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    color: #666;
+    word-break: break-all;
+  }
+
+  details {
+    display: block;
+  }
+}
